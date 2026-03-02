@@ -2,7 +2,7 @@ This project involves designing and implementing a Campus Event Booking System i
 that models the complete lifecycle of campus events and user reservations. The system 
 should support administrative workflows—such as registering and maintaining user accounts, 
 creating and updating event records, cancelling events, and viewing system data—alongside 
-booking operations including seat reservations, cancellations, waitlist management, and 
+booking operations including seat reservations, cancellations, waitlist modules, and 
 automatic promotion when space becomes available.  
 The project is intended to demonstrate strong object-oriented design (e.g., clear class 
 hierarchies, encapsulation, and polymorphism) and produce a solution that is correct, 
