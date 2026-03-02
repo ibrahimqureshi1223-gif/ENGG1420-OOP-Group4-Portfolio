@@ -5,14 +5,11 @@ public class User {
     private String name;
     private String email;
 
-    private int bookingCount; //number of bookings per user
-
     public User(){
         //defualt constructor
         this.userId = "";
         this.name = "";
         this.email = "";
-        this.bookingCount = 0;
 
     }
     public User(String userId, String name, String email){
@@ -20,7 +17,6 @@ public class User {
         this.userId = userId;
         this.name = name;
         this.email = email;
-        this.bookingCount = 0; //always be zero at the start, updated later
 
     }
 
@@ -51,14 +47,6 @@ public class User {
         this.email = email;
     }
 
-    public int getBookingCount(){
-        return this.bookingCount;
-    }
-
-    public void setBookingCount(int bookingCount){
-        this.bookingCount = bookingCount;
-    }
-
     //------------------------------------------------------------------
     //Additional methods
 
@@ -68,9 +56,9 @@ public class User {
     }
 
     public String getList(){
-        return ("User ID: " + userId + " | Name: " + name + " | Email: " + email + " | User Type: " + getUserType() + " | Bookings: " + bookingCount);
+        return ("User ID: " + userId + " | Name: " + name + " | Email: " + email + " | User Type: " + getUserType());
     }
 
 
 
-}
+}//Class

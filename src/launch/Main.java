@@ -1,5 +1,12 @@
 package launch;
 
+//User Package imports
+import modules.user.User;
+import modules.user.Student;
+import modules.user.Staff;
+import modules.user.Guest;
+
+
 public class Main {
     public static void main(String[] args){
 
