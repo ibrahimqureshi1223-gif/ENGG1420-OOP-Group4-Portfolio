@@ -1,4 +1,4 @@
 package modules;
 
-public class user {
+public class User {
 }
