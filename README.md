@@ -129,7 +129,7 @@ handling, while also supporting event discovery through search and filtering. Ea
 should display results in a readable format (e.g., tables or structured lists) and clearly reflect 
 booking status changes such as confirmations, cancellations, and automatic waitlist 
 promotions. 
-Main Navigation Menu: A consistent menu (e.g., left-side panel or top menu bar) provides 
+launch.Main Navigation Menu: A consistent menu (e.g., left-side panel or top menu bar) provides 
 access to the main modules: 
 ● User Management 
 ● Event Management 
