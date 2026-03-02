@@ -1,10 +1,8 @@
 package launch;
 
 //User Package imports
-import modules.user.User;
-import modules.user.Student;
-import modules.user.Staff;
-import modules.user.Guest;
+import modules.user.*;
+
 
 
 public class Main {
@@ -12,6 +10,7 @@ public class Main {
 
         //TODO: Add everything for phase 1
         //This file acts to launch the program, all other packages will be ran through main
+
 
 
     }
