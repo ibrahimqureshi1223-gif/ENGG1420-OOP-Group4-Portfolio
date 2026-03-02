@@ -1,4 +1,4 @@
-package modules;
+package modules.booking;
 
 public class Booking {
 }

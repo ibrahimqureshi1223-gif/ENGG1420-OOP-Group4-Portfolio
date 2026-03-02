@@ -11,7 +11,7 @@ full system state (users, events, bookings, and waitlists) to be saved and resto
 program runs, whether the data is entered interactively or loaded from provided input files. 
 1) Modules and Features 
 1.1) User Management 
-The User Management module maintains the system’s user registry and provides the identity 
+The User Management modules maintains the system’s user registry and provides the identity 
 layer required for all booking operations. It must support multiple user types: Student, Staff, 
 and Guest. Users represent people who can be registered in the system and make bookings. 
 Each user has a userId (unique), name, and email. 
@@ -25,7 +25,7 @@ email, type) and any relevant summary such as current confirmed bookings.
 ● List all users: Show all registered users in a clear, readable format (table/list), ideally 
 with sorting or basic formatting for easy review. 
 1.2) Event Management 
-The Event Management module handles the creation, maintenance, and administration of 
+The Event Management modules handles the creation, maintenance, and administration of 
 campus events that can be booked through the system. The system must support multiple 
 event types: Workshop, Seminar, and Concert. Each event has: 
 ● eventId (unique) 
@@ -65,7 +65,7 @@ type
 2 
 ENGG*1420:Object-Oriented Programming, Winter 2026                                                                                              
 1.3) Booking Management 
-The Booking Management module governs the reservation lifecycle that connects users to 
+The Booking Management modules governs the reservation lifecycle that connects users to 
 events while enforcing capacity constraints and booking policies. A booking links a user to an 
 event and represents a reservation request that can be confirmed or waitlisted based on 
 capacity. Each booking must include: 
@@ -102,10 +102,10 @@ sections:
 3 
 ENGG*1420:Object-Oriented Programming, Winter 2026                                                                                              
 1.4) Waitlist Management 
-The Waitlist Management module is responsible for maintaining and enforcing the waitlist 
+The Waitlist Management modules is responsible for maintaining and enforcing the waitlist 
 behavior for each event. It ensures that waitlisted bookings are stored in a consistent order 
 (first-come, first-served), that the correct user is promoted when capacity becomes available, 
-and that waitlist state remains correct after cancellations or event updates. This module works 
+and that waitlist state remains correct after cancellations or event updates. This modules works 
 closely with Booking Management but focuses specifically on waitlist operations and 
 correctness. 
 Features: 
