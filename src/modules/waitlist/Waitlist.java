@@ -14,7 +14,7 @@ public class Waitlist {
 
     public void viewWaitlist() {
         for (Booking item : waitlistQueue) {
-            waitlistQueue.print();
+          //  waitlistQueue.print();
         }
     }
 }
