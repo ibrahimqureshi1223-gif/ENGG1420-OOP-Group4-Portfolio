@@ -20,6 +20,11 @@ public class EventHandler {
 
     public boolean addEvent(Event event){
 
+        //if event does not exist trap error and return false
+        if(event == null){
+            return false;
+        }
+
         //Does eventId already exist? if so do not create another event
         if (findEvent(event.getEventId()) != null){
             return  false;
@@ -48,6 +53,53 @@ public class EventHandler {
 
     }
 
+    public boolean updateEvent(String eventId, String title, String dateTime, String location, int capacity){
+
+        Event event = findEvent(eventId);//create object with desired id
+
+        if(event == null){//error trapping
+            return  false;
+        }
+
+        event.setTitle(title);
+        event.setDateTime(dateTime);
+        event.setLocation((location));
+        event.setCapacity(capacity);
+
+        return true;//successful
+    }
+
+    public void searchEvent(String eventName){
+
+
+        String desiredEvent = eventName.toLowerCase(); //event we want
+
+        for (int i = 0; i < eventList.size(); i++) {
+
+
+            String temp = eventList.get(i).getTitle().toLowerCase(); //temp variable that holds the desired event
+
+            if(temp.contains(desiredEvent)){ //compare each index stored in temp to the desiredEvent
+                System.out.println(eventList.get(i).getList()); //get the list of the event at i
+            }
+
+        }
+    }
+
+
+    public void eventFilter(String eventType){
+
+        for (int i = 0; i < eventList.size(); i++) {
+
+            //if event at index's event type equals the desired event type
+            if(eventList.get(i).getEventType().equals(eventType)){
+                System.out.println(eventList.get(i).getList());
+            }
+        }
+
+    }
+
+
     //-------------------------------------------------
     public void listEvents(){
         //go through list, print out event details on a line using the getList
@@ -58,10 +110,16 @@ public class EventHandler {
     }
 
     //Cancel an event, set to false
-    public boolean eventCancel(String eventId){
+    public boolean eventHandlerCancel(String eventId){
 
-        //TODO may need to add error trapping
-        return true;
+        //find event that needs to be cancelled, if it does not exist return false
+        Event event = findEvent(eventId);
+        if (event == null){
+            return false; //event was not canceled
+        }
+
+        event.statusCancelled();
+        return true; //event was canceled
 
     }
 

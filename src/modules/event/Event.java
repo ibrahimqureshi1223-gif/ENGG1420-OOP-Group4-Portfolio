@@ -25,7 +25,7 @@ public class Event {
         if(capacity > 0){ //Rubric states capacity must be > 0
             this.capacity = capacity;
         }else{
-            this.capacity = 1;
+            this.capacity = 1; //defualt value, may be changed
         }
 
         this.status = status;
@@ -73,7 +73,12 @@ public class Event {
     }
 
     public void setCapacity(int capacity) {
-        this.capacity = capacity;
+
+        if(capacity > 0){
+            this.capacity = capacity;
+        }else{
+            this.capacity = 1;
+        }
     }
 
     public boolean statusActive(){
@@ -88,7 +93,7 @@ public class Event {
 
     public String getEventType(){
         //TODO implement user types
-        return "eventType";
+        return "eventTypePlaceholder";
     }
 
     public String getList(){
