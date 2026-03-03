@@ -6,7 +6,7 @@ public class User {
     private String email;
 
     public User(){
-        //defualt constructor
+        //default constructor
         this.userId = "";
         this.name = "";
         this.email = "";
