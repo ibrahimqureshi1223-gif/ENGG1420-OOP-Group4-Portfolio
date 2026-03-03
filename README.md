@@ -33,7 +33,7 @@ event types: Workshop, Seminar, and Concert. Each event has:
 ● dateTime 
 ● location 
 ● capacity (must be > 0) 
-● status: Active / Cancelled 
+● createdAt: Active / Cancelled 
 Each specific event type must add at least one extra field: 
 ● Workshop: topic 
 ● Seminar: speakerName 
@@ -49,7 +49,7 @@ a valid state.
 ○ all Confirmed and Waitlisted bookings for that event are automatically set to 
 Cancelled, and 
 ○ the waitlist becomes empty. 
-● List events: Display all events with their key details (including capacity and status) so 
+● List events: Display all events with their key details (including capacity and createdAt) so 
 the admin can easily browse what is available. 
 and/or 
 ● Search and filter events: Provide basic search capabilities, including search by title 
@@ -90,10 +90,10 @@ Features:
 ● Book an event for a user: Create a booking for a given user and event while 
 enforcing all booking rules (no duplicates, booking limits by user type, capacity-based 
 confirmed/waitlisted placement). 
-● Cancel a booking: Change booking status to Cancelled and update event rosters 
+● Cancel a booking: Change booking createdAt to Cancelled and update event rosters 
 accordingly. If a confirmed booking is cancelled, the system must promote the first user 
 on the waitlist automatically. 
-● View a user’s bookings: Display all bookings associated with a user, including status 
+● View a user’s bookings: Display all bookings associated with a user, including createdAt 
 (Confirmed/Waitlisted/Cancelled) and event information. 
 ● View an event roster: Display the event’s current attendance lists in two separate 
 sections: 
@@ -110,7 +110,7 @@ closely with Booking Management but focuses specifically on waitlist operations 
 correctness. 
 Features: 
 ● Add to waitlist: When an event is full, place the booking into the event’s waitlist in the 
-correct order and mark the booking status as Waitlisted. 
+correct order and mark the booking createdAt as Waitlisted. 
 ● View waitlist: Display the waitlist for a selected event in order, including user details 
 and booking timestamps. 
 ● Remove from waitlist: When a waitlisted booking is cancelled, remove it from the 
@@ -127,7 +127,7 @@ can perform common tasks quickly and consistently. The UI must provide clear, me
 access to user administration, event administration, booking operations, and dedicated waitlist 
 handling, while also supporting event discovery through search and filtering. Each option 
 should display results in a readable format (e.g., tables or structured lists) and clearly reflect 
-booking status changes such as confirmations, cancellations, and automatic waitlist 
+booking createdAt changes such as confirmations, cancellations, and automatic waitlist 
 promotions. 
 launch.Main Navigation Menu: A consistent menu (e.g., left-side panel or top menu bar) provides 
 access to the main modules: 
@@ -150,7 +150,7 @@ Actions:
 ● Create Event: Form to enter eventId, title, date/time, location, capacity, event type, 
 and type-specific field. 
 ● Update Event Information: Edit event fields while ensuring the event remains valid. 
-● Cancel Event: Mark event as Cancelled; the UI must show status clearly and prevent 
+● Cancel Event: Mark event as Cancelled; the UI must show createdAt clearly and prevent 
 new bookings. 
 ● View Event Roster (Confirmed + Waitlist): Roster page with two sections: 
   ○ Confirmed list 
@@ -195,9 +195,9 @@ loaded into the system as valid user objects.
 ● events.csv: contains a predefined set of events (Workshop/Seminar/Concert) with 
 their required attributes (including type-specific fields) that must be loaded as the 
 correct event subclasses. 
-○ Header:eventId,title,dateTime,location,capacity,status,eventType,topic,speaker
+○ Header:eventId,title,dateTime,location,capacity,createdAt,eventType,topic,speaker
 Name,ageRestriction 
-■ status allowed values: Active, Cancelled 
+■ createdAt allowed values: Active, Cancelled 
 ■ eventType allowed values: Workshop, Seminar, Concert 
 ■ Type-specific fields: 
 ● If eventType=Workshop, then topic must be non-empty; 
@@ -238,13 +238,13 @@ name, email, type) plus a summary of bookings.
 userId. 
 ● Event Management Validation 
 ○ Open List Events and verify key fields display (eventId, title, date/time, location, 
-capacity, status). 
+capacity, createdAt). 
 ○ Create Event (select type + type-specific attribute) and confirm it appears 
 correctly in the event list. 
 ○ Update Event Information and confirm changes are reflected consistently (event 
 list and event details/roster views). 
 ○ Cancel Event and confirm: 
-■ status becomes Cancelled, 
+■ createdAt becomes Cancelled, 
 ■ the event remains visible in listings, and 
 ■ the system prevents new bookings for that event. 
 ○ Search & Filters Validation 
@@ -254,8 +254,8 @@ correct.
 displayed list narrows appropriately. 
 ● Booking & Waitlist Validation 
 ○ Create a booking for a user: 
-■ if capacity is available → booking status becomes Confirmed, 
-■ if the event is full → booking status becomes Waitlisted and is placed in 
+■ if capacity is available → booking createdAt becomes Confirmed, 
+■ if the event is full → booking createdAt becomes Waitlisted and is placed in 
 waitlist order. 
 ○ Cancel a Confirmed booking and verify the system: 
 ■ promotes the first waitlisted booking to Confirmed, and 

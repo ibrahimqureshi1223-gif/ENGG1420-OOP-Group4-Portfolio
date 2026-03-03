@@ -1,5 +1,9 @@
 package modules.waitlist;
 
+import java.util.*;
+import modules.booking.*;
+import modules.event.*;
+
 public class Waitlist {
     private Event event;
     private Queue<Booking> waitlistQueue;
