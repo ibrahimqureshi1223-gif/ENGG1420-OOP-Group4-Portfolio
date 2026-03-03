@@ -5,17 +5,17 @@ import modules.event.*;
 
 public class Waitlist {
     private Event event;
-    private Queue<Booking> waitlistQueue;
+    private ArrayList<Booking> waitlistQueue;
 
     private String lastPromotionMessage; // for the UI pop up
 
     public Waitlist(Event event) {
         this.event = event;
-        this.waitlistQueue = new LinkedList<>(); // Initialize empty queue
+        this.waitlistQueue = new ArrayList<Booking>(); // Initialize empty queue
         this.lastPromotionMessage = "";
     }
 
-    public Waitlist(Event event, Queue<Booking> waitlistQueue) {
+    public Waitlist(Event event, ArrayList<Booking> waitlistQueue) {
         this.event = event;
         this.waitlistQueue = waitlistQueue;
         this.lastPromotionMessage = "";
@@ -37,7 +37,7 @@ public class Waitlist {
     }
 
     public void removeFromWaitlist() {
-        Queue<Booking> newWaitlist = new LinkedList<>();
+        ArrayList<Booking> newWaitlist = new ArrayList<Booking>();
 
         for (Booking booking : waitlistQueue) {
             if (booking.getBookingStatusInt() != 2) {
@@ -49,21 +49,19 @@ public class Waitlist {
     }
 
     public void promoteFirst() {
-        Booking promoted = waitlistQueue.poll();
+        Booking promoted = waitlistQueue.removeFirst();
         if (promoted != null) {
             promoted.setBookingStatus(0);
-
-
             lastPromotionMessage = "Promoted " + promoted.getUserId() + " for event " + event.getEventId();
         }
     }
 
-    // added this mehtod so that UI read messges
+    // added this method so that UI read messages
     public String getLastPromotionMessage() {
         return lastPromotionMessage;
     }
 
-    // added this methid to clear popup after showing up
+    // added this method to clear popup after showing up
     public void clearLastPromotionMessage() {
         lastPromotionMessage = "";
     }
@@ -74,7 +72,7 @@ public class Waitlist {
     }
 
     public void validateWaitlist() {
-        Queue<Booking> validQueue = new LinkedList<>();
+        ArrayList<Booking> validQueue = new ArrayList<Booking>();
 
         for (Booking booking : waitlistQueue) {
             if (booking.getBookingStatusInt() != 2) {
