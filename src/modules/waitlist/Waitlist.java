@@ -7,14 +7,18 @@ public class Waitlist {
     private Event event;
     private Queue<Booking> waitlistQueue;
 
+    private String lastPromotionMessage; // for the UI pop up
+
     public Waitlist(Event event) {
         this.event = event;
-        this.waitlistQueue = new LinkedList<>();  // Initialize empty queue
+        this.waitlistQueue = new LinkedList<>(); // Initialize empty queue
+        this.lastPromotionMessage = "";
     }
 
     public Waitlist(Event event, Queue<Booking> waitlistQueue) {
         this.event = event;
         this.waitlistQueue = waitlistQueue;
+        this.lastPromotionMessage = "";
     }
 
     public void addToWaitlist(Booking booking) {
@@ -48,7 +52,25 @@ public class Waitlist {
         Booking promoted = waitlistQueue.poll();
         if (promoted != null) {
             promoted.setBookingStatus(0);
+
+
+            lastPromotionMessage = "Promoted " + promoted.getUserId() + " for event " + event.getEventId();
         }
+    }
+
+    // added this mehtod so that UI read messges
+    public String getLastPromotionMessage() {
+        return lastPromotionMessage;
+    }
+
+    // added this methid to clear popup after showing up
+    public void clearLastPromotionMessage() {
+        lastPromotionMessage = "";
+    }
+
+    // added this to match so that UI can match waitlist to eventid
+    public Event getEvent() {
+        return event;
     }
 
     public void validateWaitlist() {
