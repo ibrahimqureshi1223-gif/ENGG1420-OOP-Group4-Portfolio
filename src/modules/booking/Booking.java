@@ -68,6 +68,10 @@ public class Booking {
 
     }
 
+    public int getBookingStatusInt() {
+        return bookingStatus;
+    }
+
     public void setBookingStatus(int bookingStatus) {
         this.bookingStatus = bookingStatus;
     }
@@ -76,10 +80,5 @@ public class Booking {
     public String getList(){
         return ("Booking ID: " + bookingId + " | User ID: " + userId + " | Event ID: " + eventId + " | Created At: " + createdAt + " | Status: " + getBookingStatus());
     }
-
-
-
-
-
 
 }//class
