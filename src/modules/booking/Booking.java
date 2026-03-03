@@ -7,6 +7,14 @@ public class Booking {
     private String createdAt;
     private int bookingStatus; // 0: confirmed, 1: waitlisted, 2: cancelled
 
+    public Booking(){
+        this.bookingId = "";
+        this.userId = "";
+        this.eventId = "";
+        this.createdAt = "";
+        this.bookingStatus = 0;
+    }
+
     public Booking(String bookingId, String userId, String eventId, String createdAt, int bookingStatus) {
         this.bookingId = bookingId;
         this.userId = userId;
@@ -47,9 +55,9 @@ public class Booking {
         this.createdAt = createdAt;
     }
 
-    public int getBookingStatus() {
-        return bookingStatus;
-        /* Version that returns strings
+    public String getBookingStatus() {
+
+        //converts booking status int to string
         if (bookingStatus == 0) {
             return "Confirmed";
         } else if (bookingStatus == 1) {
@@ -57,10 +65,21 @@ public class Booking {
         } else {
             return "Cancelled";
         }
-         */
+
     }
 
     public void setBookingStatus(int bookingStatus) {
         this.bookingStatus = bookingStatus;
     }
-}
+
+
+    public String getList(){
+        return ("Booking ID: " + bookingId + " | User ID: " + userId + " | Event ID: " + eventId + " | Created At: " + createdAt + " | Status: " + getBookingStatus());
+    }
+
+
+
+
+
+
+}//class
