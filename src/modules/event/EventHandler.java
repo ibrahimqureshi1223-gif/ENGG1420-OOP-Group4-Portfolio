@@ -4,7 +4,7 @@ import java.util.*;
 
 public class EventHandler {
 
-    private ArrayList<Event> eventList;
+    public ArrayList<Event> eventList;
     //Create array list attribute to store event data,
     // array list chosen as the number of events is variable and dynamic
     //Stores objects of event class, NOTE: (Returns Event type)
