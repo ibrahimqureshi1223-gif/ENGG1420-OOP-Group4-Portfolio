@@ -27,6 +27,7 @@ public class UserUI extends VBox {
         ComboBox<String> typeBox = new ComboBox<>();
         typeBox.getItems().addAll("Student", "Staff", "Guest");
         typeBox.getSelectionModel().selectFirst();
+        //i need this
 
         Button addBtn = new Button("Add User");
 
