@@ -1,18 +1,39 @@
 package launch;
 
-//User Package imports
-import modules.user.*;
+import javafx.scene.layout.VBox;
+import javafx.application.Application;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.layout.BorderPane;
+import javafx.stage.Stage;
+import ui.UserUI;
 
-// push test
+public class Main extends Application {
 
+    @Override
+    public void start(Stage stage) {
+        BorderPane root = new BorderPane();
 
-public class Main {
-    public static void main(String[] args){
+        // Left-side menu (menu-driven requirement)
+        VBox menu = new VBox(10);
+        Button usersBtn = new Button("User Management");
+        menu.getChildren().add(usersBtn);
 
-        //TODO: Add everything for phase 1
-        //This file acts to launch the program, all other packages will be ran through main
+        root.setLeft(menu);
 
+        // Default page (2.1)
+        root.setCenter(new UserUI());
 
+        // Navigation
+        usersBtn.setOnAction(e -> root.setCenter(new UserUI()));
 
+        Scene scene = new Scene(root, 900, 600);
+        stage.setTitle(" Phase 1 - Campus Event Booking");
+        stage.setScene(scene);
+        stage.show();
+    }
+
+    public static void main(String[] args) {
+        launch(args);
     }
 }
