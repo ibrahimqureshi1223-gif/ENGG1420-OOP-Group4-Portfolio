@@ -8,5 +8,8 @@
     <orderEntry type="inheritedJdk" />
     <orderEntry type="sourceFolder" forTests="false" />
     <orderEntry type="library" name="openjfx.javafx.controls" level="project" />
+    <orderEntry type="library" name="javafx.base" level="project" />
+    <orderEntry type="library" name="javafx.base1" level="project" />
+    <orderEntry type="library" name="javafx.base2" level="project" />
   </component>
 </module>
