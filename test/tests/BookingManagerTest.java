@@ -85,4 +85,17 @@ public class BookingManagerTest {
         assertEquals("Cancelled booking should be Cancelled", 2, b1.getBookingStatusInt());
         assertEquals("Waitlisted booking should now be Confirmed", 0, waitlisted.getBookingStatusInt());
     }
+
+    /**
+     * Test 4: Duplicate booking for same user/event -> blocked
+     * A user should not be able to book the same event twice.
+     */
+    @Test
+    public void testDuplicateBookingBlocked() {
+        Booking first = manager.bookEvent("U001", "E101");
+        assertNotNull("First booking should succeed", first);
+
+        Booking duplicate = manager.bookEvent("U001", "E101");
+        assertNull("Duplicate booking should be blocked (null)", duplicate);
+    }
 }
