@@ -161,21 +161,24 @@ public class EventHandler {
         return true;//successful
     }
 
-    public void searchEvent(String eventName){
+    public ArrayList<Event> searchEventsByTitle(String eventName) {
+        ArrayList<Event> results = new ArrayList<>();
 
+        if (eventName == null || eventName.trim().isEmpty()) {
+            results.addAll(eventList);
+            return results;
+        }
 
-        String desiredEvent = eventName.toLowerCase(); //event we want
+        String desiredEvent = eventName.trim().toLowerCase();
 
         for (int i = 0; i < eventList.size(); i++) {
-
-
-            String temp = eventList.get(i).getTitle().toLowerCase(); //temp variable that holds the desired event
-
-            if(temp.contains(desiredEvent)){ //compare each index stored in temp to the desiredEvent
-                System.out.println(eventList.get(i).getList()); //get the list of the event at i
+            String temp = eventList.get(i).getTitle().toLowerCase();
+            if (temp.contains(desiredEvent)) {
+                results.add(eventList.get(i));
             }
-
         }
+
+        return results;
     }
 
 
