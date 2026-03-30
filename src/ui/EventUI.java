@@ -34,6 +34,11 @@ public class EventUI extends VBox {
         Button addBtn = new Button("Add Event");
         Button cancelBtn = new Button("Cancel Selected");
 
+        TextField searchField = new TextField();
+        searchField.setPromptText("Search by title");
+
+        Button searchBtn = new Button("Search");
+
         GridPane form = new GridPane();
         form.setHgap(10);
         form.setVgap(10);
