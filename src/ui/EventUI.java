@@ -136,6 +136,11 @@ public class EventUI extends VBox {
             events.setAll(results);
         });
 
+        filterBox.setOnAction(e -> {
+            ArrayList<Event> results = eventHandler.filterEventsByType(filterBox.getValue());
+            events.setAll(results);
+        });
+
         cancelBtn.setOnAction(e -> {
             Event selected = table.getSelectionModel().getSelectedItem();
             if (selected == null) {
