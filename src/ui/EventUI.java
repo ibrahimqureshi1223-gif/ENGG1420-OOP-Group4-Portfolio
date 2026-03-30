@@ -87,6 +87,14 @@ public class EventUI extends VBox {
         table.getColumns().addAll(idCol, nameCol, dateCol, locCol, capCol, statusCol);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
+        VBox searchSection = new VBox(10);
+        searchSection.getChildren().addAll(
+            new Label("Search / Filter Events"),
+            searchField,
+            searchBtn,
+            filterBox
+        );
+
         addBtn.setOnAction(e -> {
             String eventId = eventIdField.getText().trim();
             String titleText = titleField.getText().trim();
