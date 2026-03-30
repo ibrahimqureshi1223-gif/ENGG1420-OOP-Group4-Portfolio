@@ -151,7 +151,7 @@ public class EventUI extends VBox {
             table.refresh();
         });
 
-        getChildren().addAll(title, form, table, cancelBtn);
+        getChildren().addAll(title, form, searchSection, table, cancelBtn);
     }
 
     private void showInfo(String title, String msg) {
