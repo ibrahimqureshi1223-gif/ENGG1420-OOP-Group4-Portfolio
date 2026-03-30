@@ -182,16 +182,21 @@ public class EventHandler {
     }
 
 
-    public void eventFilter(String eventType){
+    public ArrayList<Event> filterEventsByType(String eventType) {
+        ArrayList<Event> results = new ArrayList<>();
+
+        if (eventType == null || eventType.equalsIgnoreCase("All")) {
+            results.addAll(eventList);
+            return results;
+        }
 
         for (int i = 0; i < eventList.size(); i++) {
-
-            //if event at index's event type equals the desired event type
-            if(eventList.get(i).getEventType().equals(eventType)){
-                System.out.println(eventList.get(i).getList());
+            if (eventList.get(i).getEventType().equalsIgnoreCase(eventType)) {
+                results.add(eventList.get(i));
             }
         }
 
+        return results;
     }
 
 
