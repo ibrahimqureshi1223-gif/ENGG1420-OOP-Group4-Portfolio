@@ -22,6 +22,45 @@ public class BookingManager {
         this.nextBookingId = 1;
     }
 
+    public Booking bookEvent(String userId, String eventId) {
+        User user = findUser(userId);
+        Event event = eventHandler.findEvent(eventId);
+
+        if (user == null || event == null) {
+            return null;
+        }
+
+        // Event must be active
+        if (!event.statusActive()) {
+            return null;
+        }
+
+        String bookingId = "B" + String.format("%04d", nextBookingId++);
+        String createdAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
+
+        // Count confirmed bookings for this event to check capacity
+        int eventConfirmed = 0;
+        for (Booking b : bookings) {
+            if (b.getEventId().equals(eventId) && b.getBookingStatusInt() == 0) {
+                eventConfirmed++;
+            }
+        }
+
+        Booking booking;
+
+        if (eventConfirmed < event.getCapacity()) {
+            booking = new Booking(bookingId, userId, eventId, createdAt, 0); // Confirmed
+        } else {
+            // Event full — waitlist
+            booking = new Booking(bookingId, userId, eventId, createdAt, 1); // Waitlisted
+            Waitlist wl = findOrCreateWaitlist(event);
+            wl.addToWaitlist(booking);
+        }
+
+        bookings.add(booking);
+        return booking;
+    }
+
     public Booking findBooking(String bookingId) {
         for (Booking b : bookings) {
             if (b.getBookingId().equals(bookingId)) {
