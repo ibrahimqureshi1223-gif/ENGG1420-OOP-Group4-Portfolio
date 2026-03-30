@@ -82,6 +82,34 @@ public class BookingManager {
         return booking;
     }
 
+    public boolean cancelBooking(String bookingId) {
+        Booking booking = findBooking(bookingId);
+        if (booking == null || booking.getBookingStatusInt() == 2) {
+            return false;
+        }
+
+        boolean wasConfirmed = booking.getBookingStatusInt() == 0;
+        String eventId = booking.getEventId();
+
+        booking.setBookingStatus(2); // Cancelled
+
+        // If it was confirmed, promote first waitlisted
+        if (wasConfirmed) {
+            Waitlist wl = findWaitlist(eventId);
+            if (wl != null) {
+                wl.promoteFirst();
+            }
+        } else {
+            // Was waitlisted — remove from waitlist
+            Waitlist wl = findWaitlist(eventId);
+            if (wl != null) {
+                wl.removeFromWaitlist();
+            }
+        }
+
+        return true;
+    }
+
     public Booking findBooking(String bookingId) {
         for (Booking b : bookings) {
             if (b.getBookingId().equals(bookingId)) {
