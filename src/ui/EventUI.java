@@ -1,5 +1,6 @@
 package ui;
 
+import java.util.ArrayList;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -32,6 +33,15 @@ public class EventUI extends VBox {
 
         Button addBtn = new Button("Add Event");
         Button cancelBtn = new Button("Cancel Selected");
+
+        TextField searchField = new TextField();
+        searchField.setPromptText("Search by title");
+
+        Button searchBtn = new Button("Search");
+
+        ComboBox<String> filterBox = new ComboBox<>();
+        filterBox.getItems().addAll("All", "Workshop", "Seminar", "Concert");
+        filterBox.setValue("All");
 
         GridPane form = new GridPane();
         form.setHgap(10);
@@ -77,6 +87,14 @@ public class EventUI extends VBox {
         table.getColumns().addAll(idCol, nameCol, dateCol, locCol, capCol, statusCol);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
+        VBox searchSection = new VBox(10);
+        searchSection.getChildren().addAll(
+            new Label("Search / Filter Events"),
+            searchField,
+            searchBtn,
+            filterBox
+        );
+
         addBtn.setOnAction(e -> {
             String eventId = eventIdField.getText().trim();
             String titleText = titleField.getText().trim();
@@ -113,6 +131,16 @@ public class EventUI extends VBox {
             capacityField.clear();
         });
 
+        searchBtn.setOnAction(e -> {
+            ArrayList<Event> results = eventHandler.searchEventsByTitle(searchField.getText());
+            events.setAll(results);
+        });
+
+        filterBox.setOnAction(e -> {
+            ArrayList<Event> results = eventHandler.filterEventsByType(filterBox.getValue());
+            events.setAll(results);
+        });
+
         cancelBtn.setOnAction(e -> {
             Event selected = table.getSelectionModel().getSelectedItem();
             if (selected == null) {
@@ -123,7 +151,7 @@ public class EventUI extends VBox {
             table.refresh();
         });
 
-        getChildren().addAll(title, form, table, cancelBtn);
+        getChildren().addAll(title, form, searchSection, table, cancelBtn);
     }
 
     private void showInfo(String title, String msg) {
