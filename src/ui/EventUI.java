@@ -39,6 +39,10 @@ public class EventUI extends VBox {
 
         Button searchBtn = new Button("Search");
 
+        ComboBox<String> filterBox = new ComboBox<>();
+        filterBox.getItems().addAll("All", "Workshop", "Seminar", "Concert");
+        filterBox.setValue("All");
+
         GridPane form = new GridPane();
         form.setHgap(10);
         form.setVgap(10);
