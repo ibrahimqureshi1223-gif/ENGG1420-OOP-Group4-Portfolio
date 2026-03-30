@@ -89,6 +89,14 @@ public class Event {
         this.status = false;
     }
 
+    public String getStatus() {
+        if (status) {
+            return "Active";
+        } else {
+            return "Cancelled";
+        }
+    }
+
     //-------------------------------------------------
 
     public String getEventType(){

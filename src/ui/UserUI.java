@@ -7,49 +7,52 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import modules.event.EventHandler;
 import modules.user.*;
 
 public class UserUI extends VBox {
 
-    private final ObservableList<User> users = FXCollections.observableArrayList();
+    private final EventHandler eventHandler;
+    private final ObservableList<User> users;
 
-    public UserUI() {
+    public UserUI(EventHandler eventHandler) {
+        this.eventHandler = eventHandler;
+        this.users = FXCollections.observableArrayList(eventHandler.getAllUsers());
+
         setSpacing(12);
         setPadding(new Insets(15));
 
-        Label title = new Label("User Management (2.1)");
+        Label title = new Label("User Management");
+        title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
 
-        // Inputs
+        // Form fields
         TextField userIdField = new TextField();
         TextField nameField = new TextField();
         TextField emailField = new TextField();
-
-        ComboBox<String> typeBox = new ComboBox<>();
-        typeBox.getItems().addAll("Student", "Staff", "Guest");
-        typeBox.getSelectionModel().selectFirst();
+        ComboBox<String> userTypeCombo = new ComboBox<>();
+        userTypeCombo.getItems().addAll("Student", "Staff", "Guest");
+        userTypeCombo.setValue("Student");
 
         Button addBtn = new Button("Add User");
+        Button viewDetailsBtn = new Button("View User Details");
 
         // Form layout
         GridPane form = new GridPane();
         form.setHgap(10);
         form.setVgap(10);
+        form.setPadding(new Insets(10));
 
         form.add(new Label("User ID:"), 0, 0);
         form.add(userIdField, 1, 0);
-
         form.add(new Label("Name:"), 0, 1);
         form.add(nameField, 1, 1);
-
         form.add(new Label("Email:"), 0, 2);
         form.add(emailField, 1, 2);
-
         form.add(new Label("Type:"), 0, 3);
-        form.add(typeBox, 1, 3);
-
+        form.add(userTypeCombo, 1, 3);
         form.add(addBtn, 1, 4);
 
-        // Table
+        // Table to display users
         TableView<User> table = new TableView<>(users);
 
         TableColumn<User, String> idCol = new TableColumn<>("User ID");
@@ -61,53 +64,74 @@ public class UserUI extends VBox {
         TableColumn<User, String> emailCol = new TableColumn<>("Email");
         emailCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getEmail()));
 
-        TableColumn<User, String> typeCol = new TableColumn<>("Type");
+        TableColumn<User, String> typeCol = new TableColumn<>("User Type");
         typeCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getUserType()));
 
         table.getColumns().addAll(idCol, nameCol, emailCol, typeCol);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        // Details
-        Label details = new Label("Select a user to view details.");
-        table.getSelectionModel().selectedItemProperty().addListener((obs, oldU, newU) -> {
-            if (newU != null) details.setText(newU.getList());
-        });
-
-        // Add button logic
+        // Add user action
         addBtn.setOnAction(e -> {
             String userId = userIdField.getText().trim();
             String name = nameField.getText().trim();
             String email = emailField.getText().trim();
-            String type = typeBox.getValue();
+            String userType = userTypeCombo.getValue();
 
             if (userId.isEmpty() || name.isEmpty() || email.isEmpty()) {
-                showInfo("Missing fields", "Please fill userId, name, and email.");
+                showInfo("Missing fields", "Please fill in all fields.");
                 return;
             }
 
-            for (User u : users) {
-                if (u.getUserId().equalsIgnoreCase(userId)) {
-                    showInfo("Duplicate User ID", "That userId already exists.");
-                    return;
-                }
+            // Check if user already exists
+            if (eventHandler.findUser(userId) != null) {
+                showInfo("Duplicate ID", "User ID already exists.");
+                return;
             }
 
-            User newUser;
-            switch (type) {
-                case "Student" -> newUser = new Student(userId, name, email);
-                case "Staff" -> newUser = new Staff(userId, name, email);
-                default -> newUser = new Guest(userId, name, email);
+            User user = null;
+            if (userType.equals("Student")) {
+                user = new Student(userId, name, email);
+            } else if (userType.equals("Staff")) {
+                user = new Staff(userId, name, email);
+            } else if (userType.equals("Guest")) {
+                user = new Guest(userId, name, email);
             }
 
-            users.add(newUser);
-
-            userIdField.clear();
-            nameField.clear();
-            emailField.clear();
-            typeBox.getSelectionModel().selectFirst();
+            if (user != null && eventHandler.addUser(user)) {
+                users.add(user);
+                userIdField.clear();
+                nameField.clear();
+                emailField.clear();
+                userTypeCombo.setValue("Student");
+                showInfo("Success", "User added successfully!");
+            } else {
+                showInfo("Error", "Failed to add user.");
+            }
         });
 
-        getChildren().addAll(title, form, table, new Separator(), details);
+        // View user details action
+        viewDetailsBtn.setOnAction(e -> {
+            User selected = table.getSelectionModel().getSelectedItem();
+            if (selected == null) {
+                showInfo("No user selected", "Please select a user from the table.");
+                return;
+            }
+
+            // Show user details in a dialog
+            TextArea detailsArea = new TextArea();
+            detailsArea.setEditable(false);
+            detailsArea.setText(selected.getList());
+            detailsArea.setPrefHeight(200);
+            detailsArea.setPrefWidth(400);
+
+            Dialog<Void> dialog = new Dialog<>();
+            dialog.setTitle("User Details");
+            dialog.getDialogPane().setContent(detailsArea);
+            dialog.getDialogPane().getButtonTypes().add(ButtonType.CLOSE);
+            dialog.showAndWait();
+        });
+
+        getChildren().addAll(title, form, table, viewDetailsBtn);
     }
 
     private void showInfo(String title, String msg) {
