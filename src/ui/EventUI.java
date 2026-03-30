@@ -131,6 +131,11 @@ public class EventUI extends VBox {
             capacityField.clear();
         });
 
+        searchBtn.setOnAction(e -> {
+            ArrayList<Event> results = eventHandler.searchEventsByTitle(searchField.getText());
+            events.setAll(results);
+        });
+
         cancelBtn.setOnAction(e -> {
             Event selected = table.getSelectionModel().getSelectedItem();
             if (selected == null) {
