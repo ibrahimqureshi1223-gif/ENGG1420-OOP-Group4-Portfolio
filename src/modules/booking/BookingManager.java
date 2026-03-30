@@ -35,6 +35,23 @@ public class BookingManager {
             return null;
         }
 
+        // Duplicate booking check: same user + same event (non-cancelled)
+        for (Booking b : bookings) {
+            if (b.getUserId().equals(userId) && b.getEventId().equals(eventId)
+                    && b.getBookingStatusInt() != 2) {
+                return null;
+            }
+        }
+
+        // Check user type booking limits (confirmed bookings only)
+        int maxBookings = getMaxBookings(user);
+        int confirmedCount = 0;
+        for (Booking b : bookings) {
+            if (b.getUserId().equals(userId) && b.getBookingStatusInt() == 0) {
+                confirmedCount++;
+            }
+        }
+
         String bookingId = "B" + String.format("%04d", nextBookingId++);
         String createdAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
 
@@ -49,6 +66,10 @@ public class BookingManager {
         Booking booking;
 
         if (eventConfirmed < event.getCapacity()) {
+            // Has capacity — but check if user is at their confirmed limit
+            if (confirmedCount >= maxBookings) {
+                return null; // user at max confirmed bookings
+            }
             booking = new Booking(bookingId, userId, eventId, createdAt, 0); // Confirmed
         } else {
             // Event full — waitlist
