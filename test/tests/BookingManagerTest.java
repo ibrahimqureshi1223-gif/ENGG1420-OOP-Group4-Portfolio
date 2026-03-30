@@ -63,4 +63,26 @@ public class BookingManagerTest {
         assertEquals("Booking should be Waitlisted", 1, waitlisted.getBookingStatusInt());
         assertEquals("Booking status string should say Waitlisted", "Waitlisted", waitlisted.getBookingStatus());
     }
+
+    /**
+     * Test 3: Cancel confirmed booking -> first waitlisted gets promoted
+     * When a confirmed booking is cancelled, the first person on the waitlist
+     * should be automatically promoted to Confirmed.
+     */
+    @Test
+    public void testCancelConfirmedPromotesWaitlisted() {
+        // Fill event and waitlist one user
+        Booking b1 = manager.bookEvent("U001", "E101");
+        manager.bookEvent("U002", "E101");
+        Booking waitlisted = manager.bookEvent("U003", "E101");
+
+        assertEquals("Before cancel: waitlisted booking should be Waitlisted", 1, waitlisted.getBookingStatusInt());
+
+        // Cancel the first confirmed booking
+        boolean cancelled = manager.cancelBooking(b1.getBookingId());
+
+        assertTrue("Cancel should succeed", cancelled);
+        assertEquals("Cancelled booking should be Cancelled", 2, b1.getBookingStatusInt());
+        assertEquals("Waitlisted booking should now be Confirmed", 0, waitlisted.getBookingStatusInt());
+    }
 }
