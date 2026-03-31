@@ -18,6 +18,7 @@ public class BookingManagerTest {
 
     @Before
     public void setUp() {
+        // make basic users and one test event
         users = new ArrayList<>();
         users.add(new Student("U001", "Alice", "alice@uoguelph.ca"));
         users.add(new Student("U002", "Bob", "bob@uoguelph.ca"));
@@ -34,12 +35,9 @@ public class BookingManagerTest {
         eventHandler.setWaitlists(manager.getWaitlists());
     }
 
-    /**
-     * Test 1: Booking under capacity -> Confirmed
-     * When an event has available seats, the booking status should be Confirmed (0).
-     */
     @Test
     public void testBookingUnderCapacity() {
+        // if event has room booking should be confirmed
         Booking booking = manager.bookEvent("U001", "E101");
 
         assertNotNull("Booking should be created", booking);
@@ -47,17 +45,14 @@ public class BookingManagerTest {
         assertEquals("Booking status string should say Confirmed", "Confirmed", booking.getBookingStatus());
     }
 
-    /**
-     * Test 2: Booking when full -> Waitlisted
-     * When the event is at capacity, the next booking should be Waitlisted (1).
-     */
     @Test
     public void testBookingWhenFullGoesToWaitlist() {
-        // Fill up the event (capacity = 2)
+        // if event is full next booking should go to waitlist
+        // fill the event first
         manager.bookEvent("U001", "E101");
         manager.bookEvent("U002", "E101");
 
-        // Third booking should be waitlisted
+        // this one should go to waitlist
         Booking waitlisted = manager.bookEvent("U003", "E101");
 
         assertNotNull("Waitlisted booking should be created", waitlisted);
@@ -65,21 +60,17 @@ public class BookingManagerTest {
         assertEquals("Booking status string should say Waitlisted", "Waitlisted", waitlisted.getBookingStatus());
     }
 
-    /**
-     * Test 3: Cancel confirmed booking -> first waitlisted gets promoted
-     * When a confirmed booking is cancelled, the first person on the waitlist
-     * should be automatically promoted to Confirmed.
-     */
     @Test
     public void testCancelConfirmedPromotesWaitlisted() {
-        // Fill event and waitlist one user
+        // cancelling a confirmed booking should promote first waitlisted
+        // make 2 confirmed and 1 waitlisted
         Booking b1 = manager.bookEvent("U001", "E101");
         manager.bookEvent("U002", "E101");
         Booking waitlisted = manager.bookEvent("U003", "E101");
 
         assertEquals("Before cancel: waitlisted booking should be Waitlisted", 1, waitlisted.getBookingStatusInt());
 
-        // Cancel the first confirmed booking
+        // cancel first confirmed booking
         boolean cancelled = manager.cancelBooking(b1.getBookingId());
 
         assertTrue("Cancel should succeed", cancelled);
@@ -87,12 +78,9 @@ public class BookingManagerTest {
         assertEquals("Waitlisted booking should now be Confirmed", 0, waitlisted.getBookingStatusInt());
     }
 
-    /**
-     * Test 4: Duplicate booking for same user/event -> blocked
-     * A user should not be able to book the same event twice.
-     */
     @Test
     public void testDuplicateBookingBlocked() {
+        // same user should not be able to book same event twice
         Booking first = manager.bookEvent("U001", "E101");
         assertNotNull("First booking should succeed", first);
 
@@ -100,11 +88,9 @@ public class BookingManagerTest {
         assertNull("Duplicate booking should be blocked (null)", duplicate);
     }
 
-    /**
-     * Test 5: Cancel event -> all related bookings become cancelled
-     */
     @Test
     public void testCancelEventCancelsAllBookings() {
+        // cancelling event should cancel all bookings for that event
         Booking confirmed = manager.bookEvent("U001", "E101");
         manager.bookEvent("U002", "E101");
         Booking waitlisted = manager.bookEvent("U003", "E101");
@@ -116,11 +102,9 @@ public class BookingManagerTest {
         assertEquals("Waitlisted booking should be Cancelled", 2, waitlisted.getBookingStatusInt());
     }
 
-    /**
-     * Test 6: Existing waitlisted bookings rebuild in correct order
-     */
     @Test
     public void testRebuildWaitlistFromSavedBookings() {
+        // saved waitlisted bookings should rebuild in the right order
         ArrayList<User> localUsers = new ArrayList<User>();
         localUsers.add(new Student("U010", "Dan", "dan@uoguelph.ca"));
         localUsers.add(new Student("U011", "Emma", "emma@uoguelph.ca"));
@@ -145,6 +129,7 @@ public class BookingManagerTest {
 
         BookingManager localManager = new BookingManager(localUsers, localHandler);
 
+        // /error trapping make sure old confirmed booking can be cancelled
         boolean cancelled = localManager.cancelBooking("B0001");
 
         assertTrue("Cancel should succeed", cancelled);

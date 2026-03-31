@@ -15,8 +15,8 @@ public class BookingManager {
     private int nextBookingId;
 
     public BookingManager(ArrayList<User> users, EventHandler eventHandler) {
-        // use the same lists already loaded in the program
-        this.users = eventHandler.getAllUsers();
+        // use passed users for tests, but app can still pass the shared list
+        this.users = users;
         this.eventHandler = eventHandler;
         this.bookings = eventHandler.getAllBookings();
         this.waitlists = new ArrayList<>();
