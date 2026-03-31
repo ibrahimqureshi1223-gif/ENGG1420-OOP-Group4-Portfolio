@@ -62,7 +62,7 @@ public class Main extends Application {
         // Navigation logic - PASS eventHandler to UserUI
         usersBtn.setOnAction(e -> root.setCenter(new UserUI(eventHandler)));
         eventsBtn.setOnAction(e -> root.setCenter(new EventUI(eventHandler)));
-        bookingsBtn.setOnAction(e -> root.setCenter(new BookingUI(bookings)));
+        bookingsBtn.setOnAction(e -> root.setCenter(new BookingUI(eventHandler)));
         waitlistBtn.setOnAction(e -> root.setCenter(new WaitlistUI(eventHandler, bookings, allUsers, waitlists)));
 
         // Scene setup
