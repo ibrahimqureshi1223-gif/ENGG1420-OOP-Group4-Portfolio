@@ -15,11 +15,12 @@ public class BookingManager {
     private int nextBookingId;
 
     public BookingManager(ArrayList<User> users, EventHandler eventHandler) {
-        this.users = users;
+        // use the same lists already loaded in the program
+        this.users = eventHandler.getAllUsers();
         this.eventHandler = eventHandler;
-        this.bookings = new ArrayList<>();
+        this.bookings = eventHandler.getAllBookings();
         this.waitlists = new ArrayList<>();
-        this.nextBookingId = 1;
+        this.nextBookingId = bookings.size() + 1;
     }
 
     public Booking bookEvent(String userId, String eventId) {

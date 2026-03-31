@@ -8,12 +8,11 @@ import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
 import modules.booking.Booking;
+import modules.booking.BookingManager;
 import modules.event.Event;
 import modules.event.EventHandler;
 import modules.user.User;
 
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
 public class BookingUI extends VBox {
@@ -24,11 +23,13 @@ public class BookingUI extends VBox {
     private static final int CANCELLED  = 2;
 
     private final EventHandler eventHandler;
+    private final BookingManager bookingManager;
     private final ArrayList<Booking> bookings;
     private final ObservableList<Booking> tableBookings;
 
-    public BookingUI(EventHandler eventHandler) {
+    public BookingUI(EventHandler eventHandler, BookingManager bookingManager) {
         this.eventHandler  = eventHandler;
+        this.bookingManager = bookingManager;
         this.bookings      = eventHandler.getAllBookings(); // shared list, same one used everywhere
         this.tableBookings = FXCollections.observableArrayList(bookings);
 
@@ -127,80 +128,38 @@ public class BookingUI extends VBox {
                 }
             }
 
-            // user must exist in the system
+            // /error trapping
             User user = eventHandler.findUser(userId);
             if (user == null) {
                 showInfo("User not found", "No user found with ID: " + userId);
                 return;
             }
 
-            // event must exist in the system
+            // /error trapping
             Event event = eventHandler.findEvent(eventId);
             if (event == null) {
                 showInfo("Event not found", "No event found with ID: " + eventId);
                 return;
             }
 
-            // cannot book a cancelled event
-            if (!event.statusActive()) {
-                showInfo("Event cancelled", "You cannot book a cancelled event.");
+            Booking newBooking = bookingManager.bookEvent(userId, eventId);
+
+            if (newBooking == null) {
+                showInfo("Booking failed", "Could not create booking. Check if the event is full, cancelled, duplicated, or the user hit their limit.");
                 return;
             }
 
-            // same user cannot book the same event twice (ignore their cancelled bookings)
-            for (Booking b : bookings) {
-                if (b.getUserId().equals(userId)
-                        && b.getEventId().equals(eventId)
-                        && b.getBookingStatusInt() != CANCELLED) {
-                    showInfo("Duplicate booking", user.getName() + " already has an active booking for this event.");
-                    return;
-                }
+            if (!bookings.contains(newBooking)) {
+                bookings.add(newBooking);
             }
 
-            // count how many confirmed bookings this user already has
-            int confirmedCount = 0;
-            for (Booking b : bookings) {
-                if (b.getUserId().equals(userId) && b.getBookingStatusInt() == CONFIRMED) {
-                    confirmedCount++;
-                }
-            }
+            tableBookings.setAll(bookings);
 
-            // count confirmed seats already taken for this event
-            int eventConfirmedCount = 0;
-            for (Booking b : bookings) {
-                if (b.getEventId().equals(eventId) && b.getBookingStatusInt() == CONFIRMED) {
-                    eventConfirmedCount++;
-                }
-            }
-
-            // decide if the booking is confirmed or goes to waitlist
-            int newStatus;
-            if (eventConfirmedCount < event.getCapacity()) {
-                // event has room, but check if user has hit their booking limit
-                int maxAllowed = getMaxBookings(user);
-                if (confirmedCount >= maxAllowed) {
-                    showInfo("Booking limit reached",
-                        user.getUserType() + " users can only have " + maxAllowed + " confirmed booking(s).\n"
-                        + user.getName() + " already has " + confirmedCount + ".");
-                    return;
-                }
-                newStatus = CONFIRMED;
+            if (newBooking.getBookingStatusInt() == CONFIRMED) {
+                showInfo("Booking created", "Booking confirmed for " + user.getName() + "!");
             } else {
-                // event is full, put them on the waitlist
-                newStatus = WAITLISTED;
+                showInfo("Booking created", "Event is full. " + user.getName() + " has been added to the waitlist.");
             }
-
-            String createdAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
-            Booking newBooking = new Booking(bookingId, userId, eventId, createdAt, newStatus);
-
-            // add to both lists so the table refreshes immediately
-            bookings.add(newBooking);
-            tableBookings.add(newBooking);
-
-            String message = (newStatus == CONFIRMED)
-                ? "Booking confirmed for " + user.getName() + "!"
-                : "Event is full. " + user.getName() + " has been added to the waitlist.";
-            showInfo("Booking created", message);
 
             bookingIdField.clear();
             userIdField.clear();
@@ -220,33 +179,15 @@ public class BookingUI extends VBox {
                 return;
             }
 
-            boolean wasConfirmed = (selected.getBookingStatusInt() == CONFIRMED);
-            selected.setBookingStatus(CANCELLED);
-
-            // if the cancelled booking was confirmed, promote the earliest waitlisted person
-            if (wasConfirmed) {
-                String eventId = selected.getEventId();
-
-                // find the waitlisted booking with the earliest createdAt timestamp
-                Booking toPromote = null;
-                for (Booking b : bookings) {
-                    if (b.getEventId().equals(eventId) && b.getBookingStatusInt() == WAITLISTED) {
-                        if (toPromote == null || b.getCreatedAt().compareTo(toPromote.getCreatedAt()) < 0) {
-                            toPromote = b;
-                        }
-                    }
-                }
-
-                if (toPromote != null) {
-                    toPromote.setBookingStatus(CONFIRMED);
-                    showInfo("Waitlist promotion",
-                        "Booking " + toPromote.getBookingId()
-                        + " (User: " + toPromote.getUserId() + ")"
-                        + " has been promoted from Waitlisted to Confirmed.");
-                }
+            boolean cancelled = bookingManager.cancelBooking(selected.getBookingId());
+            if (!cancelled) {
+                showInfo("Cancel failed", "Could not cancel this booking.");
+                return;
             }
 
+            tableBookings.setAll(bookings);
             table.refresh();
+            showInfo("Booking cancelled", "Booking " + selected.getBookingId() + " was cancelled.");
         });
 
         // view user bookings button logic
@@ -388,13 +329,6 @@ public class BookingUI extends VBox {
             rosterEventBox,
             rosterBtn
         );
-    }
-
-    // returns how many confirmed bookings a user type is allowed to have
-    private int getMaxBookings(User user) {
-        if (user.getUserType().equals("Student")) return 3;
-        if (user.getUserType().equals("Staff"))   return 5;
-        return 1; // Guest
     }
 
     // simple popup with a title and message
