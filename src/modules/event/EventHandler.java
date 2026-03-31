@@ -241,42 +241,4 @@ public class EventHandler {
 
     }
 
-    public ArrayList<Event> searchEventsByTitle(String eventName) {
-        ArrayList<Event> results = new ArrayList<Event>();
-
-        // /error trapping
-        if (eventName == null || eventName.trim().equals("")) {
-            return results;
-        }
-
-        String desiredEvent = eventName.toLowerCase();
-
-        for (int i = 0; i < eventList.size(); i++) {
-            String temp = eventList.get(i).getTitle().toLowerCase();
-
-            if (temp.contains(desiredEvent)) {
-                results.add(eventList.get(i));
-            }
-        }
-
-        return results;
-    }
-
-    public ArrayList<Event> filterEventsByType(String eventType) {
-        ArrayList<Event> results = new ArrayList<Event>();
-
-        // /error trapping
-        if (eventType == null || eventType.trim().equals("")) {
-            return results;
-        }
-
-        for (int i = 0; i < eventList.size(); i++) {
-            if (eventList.get(i).getEventType().equalsIgnoreCase(eventType)) {
-                results.add(eventList.get(i));
-            }
-        }
-
-        return results;
-    }
-
 }//class
