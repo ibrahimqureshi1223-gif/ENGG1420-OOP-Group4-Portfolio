@@ -7,8 +7,11 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import modules.booking.Booking;
 import modules.event.EventHandler;
 import modules.user.*;
+
+import java.util.ArrayList;
 
 public class UserUI extends VBox {
 
@@ -120,7 +123,27 @@ public class UserUI extends VBox {
             // Show user details in a dialog
             TextArea detailsArea = new TextArea();
             detailsArea.setEditable(false);
-            detailsArea.setText(selected.getList());
+            StringBuilder detailsText = new StringBuilder();
+            detailsText.append(selected.getList()).append("\n\n");
+            detailsText.append("Bookings:\n");
+
+            ArrayList<Booking> bookings = eventHandler.getAllBookings();
+            boolean foundBooking = false;
+
+            for (int i = 0; i < bookings.size(); i++) {
+                Booking booking = bookings.get(i);
+                if (booking.getUserId().equals(selected.getUserId())) {
+                    detailsText.append(booking.getList()).append("\n");
+                    foundBooking = true;
+                }
+            }
+
+            // /error trapping
+            if (!foundBooking) {
+                detailsText.append("No bookings found.");
+            }
+
+            detailsArea.setText(detailsText.toString());
             detailsArea.setPrefHeight(200);
             detailsArea.setPrefWidth(400);
 

@@ -42,6 +42,7 @@ public class EventUI extends VBox {
         Label extraLabel = new Label("Topic:");
 
         Button addBtn = new Button("Add Event");
+        Button updateBtn = new Button("Update Selected");
         Button cancelBtn = new Button("Cancel Selected");
 
         TextField searchField = new TextField();
@@ -79,6 +80,7 @@ public class EventUI extends VBox {
         form.add(extraField, 1, 6);
 
         form.add(addBtn, 1, 7);
+        form.add(updateBtn, 1, 8);
 
         TableView<Event> table = new TableView<>(events);
 
@@ -184,6 +186,42 @@ public class EventUI extends VBox {
             extraLabel.setText("Topic:");
         });
 
+        updateBtn.setOnAction(e -> {
+            Event selected = table.getSelectionModel().getSelectedItem();
+            if (selected == null) {
+                showInfo("No event selected", "Pick an event from the table first.");
+                return;
+            }
+
+            String titleText = titleField.getText().trim();
+            String dateTime = dateTimeField.getText().trim();
+            String location = locationField.getText().trim();
+            String capacityText = capacityField.getText().trim();
+
+            if (titleText.isEmpty() || dateTime.isEmpty() || location.isEmpty() || capacityText.isEmpty()) {
+                showInfo("Missing fields", "Fill in title, date/time, location, and capacity.");
+                return;
+            }
+
+            int capacity;
+            try {
+                capacity = Integer.parseInt(capacityText);
+            } catch (NumberFormatException ex) {
+                showInfo("Invalid capacity", "Capacity must be a number.");
+                return;
+            }
+
+            boolean updated = eventHandler.updateEvent(selected.getEventId(), titleText, dateTime, location, capacity);
+            if (!updated) {
+                showInfo("Update failed", "Could not update the selected event.");
+                return;
+            }
+
+            events.setAll(eventHandler.getAllEvents());
+            table.refresh();
+            showInfo("Event updated", "Selected event was updated.");
+        });
+
         searchBtn.setOnAction(e -> {
             ArrayList<Event> results = eventHandler.searchEventsByTitle(searchField.getText());
             events.setAll(results);
@@ -202,6 +240,33 @@ public class EventUI extends VBox {
             }
             eventHandler.eventHandlerCancel(selected.getEventId());
             table.refresh();
+        });
+
+        table.setOnMouseClicked(e -> {
+            Event selected = table.getSelectionModel().getSelectedItem();
+            if (selected == null) {
+                return;
+            }
+
+            eventIdField.setText(selected.getEventId());
+            titleField.setText(selected.getTitle());
+            dateTimeField.setText(selected.getDateTime());
+            locationField.setText(selected.getLocation());
+            capacityField.setText(String.valueOf(selected.getCapacity()));
+
+            if (selected.getEventType().equals("Workshop")) {
+                eventTypeBox.setValue("Workshop");
+                extraLabel.setText("Topic:");
+                extraField.setText(((Workshop) selected).getTopic());
+            } else if (selected.getEventType().equals("Seminar")) {
+                eventTypeBox.setValue("Seminar");
+                extraLabel.setText("Speaker Name:");
+                extraField.setText(((Seminar) selected).getSpeakerName());
+            } else if (selected.getEventType().equals("Concert")) {
+                eventTypeBox.setValue("Concert");
+                extraLabel.setText("Age Restriction:");
+                extraField.setText(((Concert) selected).getAgeRestriction());
+            }
         });
 
         getChildren().addAll(title, form, searchSection, table, cancelBtn);
