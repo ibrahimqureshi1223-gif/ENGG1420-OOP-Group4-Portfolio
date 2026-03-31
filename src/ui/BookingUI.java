@@ -16,57 +16,29 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 
-/*
- * BookingUI — Booking Management screen.
- *
- * This class handles three things:
- *   1. Add a booking for a user+event (enforces all booking rules inline)
- *   2. Cancel a selected booking (promotes waitlisted user if one exists)
- *   3. View all bookings for a specific user (dialog)
- *   4. View the confirmed + waitlist roster for a specific event (dialog)
- *
- * It takes an EventHandler so it can look up users, events, and the shared
- * booking list all in one place — the same pattern used by UserUI and EventUI.
- *
- * Booking status is stored as an int:  0 = Confirmed, 1 = Waitlisted, 2 = Cancelled
- */
 public class BookingUI extends VBox {
 
-    // Status constants — same values used in Booking.java
+    // booking status codes, same as in Booking.java
     private static final int CONFIRMED  = 0;
     private static final int WAITLISTED = 1;
     private static final int CANCELLED  = 2;
 
-    // eventHandler gives us access to users, events, and the booking list
     private final EventHandler eventHandler;
-
-    // bookings is the same list that EventHandler holds — changes here are
-    // reflected everywhere else in the app automatically
     private final ArrayList<Booking> bookings;
-
-    // tableBookings is the JavaFX-observable version of bookings so the
-    // TableView refreshes when items are added
     private final ObservableList<Booking> tableBookings;
 
     public BookingUI(EventHandler eventHandler) {
-        this.eventHandler = eventHandler;
-        this.bookings     = eventHandler.getAllBookings();
+        this.eventHandler  = eventHandler;
+        this.bookings      = eventHandler.getAllBookings(); // shared list, same one used everywhere
         this.tableBookings = FXCollections.observableArrayList(bookings);
 
         setSpacing(12);
         setPadding(new Insets(15));
 
-        // ----------------------------------------------------------------
-        // Title
-        // ----------------------------------------------------------------
         Label title = new Label("Booking Management");
         title.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
 
-        // ----------------------------------------------------------------
-        // Section 1 — Add Booking form
-        // User fills in Booking ID, User ID, Event ID and clicks Add Booking.
-        // All booking rules are checked before the booking is created.
-        // ----------------------------------------------------------------
+        // form fields for adding a booking
         Label addLabel = new Label("Add Booking");
         addLabel.setStyle("-fx-font-weight: bold;");
 
@@ -93,9 +65,7 @@ public class BookingUI extends VBox {
         form.add(eventIdField,             1, 2);
         form.add(addBtn,                   1, 3);
 
-        // ----------------------------------------------------------------
-        // Section 2 — Booking table (shows every booking in the system)
-        // ----------------------------------------------------------------
+        // table showing all bookings in the system
         TableView<Booking> table = new TableView<>(tableBookings);
         table.setPrefHeight(180);
 
@@ -117,11 +87,7 @@ public class BookingUI extends VBox {
         table.getColumns().addAll(idCol, userCol, eventCol, timeCol, statusCol);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        // ----------------------------------------------------------------
-        // Section 3 — View User's Bookings
-        // Enter a User ID and click View Bookings to see a dialog listing
-        // every booking that user has, including event title and status.
-        // ----------------------------------------------------------------
+        // view user bookings section
         Label viewUserLabel = new Label("View User's Bookings");
         viewUserLabel.setStyle("-fx-font-weight: bold;");
 
@@ -130,37 +96,30 @@ public class BookingUI extends VBox {
 
         Button viewUserBtn = new Button("View Bookings");
 
-        // ----------------------------------------------------------------
-        // Section 4 — View Event Roster (Confirmed + Waitlist)
-        // Pick an event from the dropdown and click View Roster to see a
-        // dialog with two sections: confirmed attendees and the waitlist
-        // in order (earliest booking time first).
-        // ----------------------------------------------------------------
+        // view event roster section
         Label rosterLabel = new Label("View Event Roster (Confirmed + Waitlist)");
         rosterLabel.setStyle("-fx-font-weight: bold;");
 
-        // ComboBox shows all events — Event.toString() returns "E301 - Fall Welcome Concert"
+        // dropdown shows all events, Event.toString() gives us "E301 - Fall Welcome Concert"
         ComboBox<Event> rosterEventBox = new ComboBox<>();
         rosterEventBox.getItems().addAll(eventHandler.getAllEvents());
         rosterEventBox.setPromptText("Select an event");
 
         Button rosterBtn = new Button("View Roster");
 
-        // ================================================================
-        // ADD BOOKING — action
-        // ================================================================
+        // add booking button logic
         addBtn.setOnAction(e -> {
             String bookingId = bookingIdField.getText().trim();
             String userId    = userIdField.getText().trim();
             String eventId   = eventIdField.getText().trim();
 
-            // Rule: all fields must be filled
+            // all fields must be filled
             if (bookingId.isEmpty() || userId.isEmpty() || eventId.isEmpty()) {
                 showInfo("Missing fields", "Please fill in Booking ID, User ID, and Event ID.");
                 return;
             }
 
-            // Rule: booking ID must be unique
+            // booking ID must not already exist
             for (Booking b : bookings) {
                 if (b.getBookingId().equalsIgnoreCase(bookingId)) {
                     showInfo("Duplicate ID", "A booking with ID " + bookingId + " already exists.");
@@ -168,27 +127,27 @@ public class BookingUI extends VBox {
                 }
             }
 
-            // Rule: user must exist
+            // user must exist in the system
             User user = eventHandler.findUser(userId);
             if (user == null) {
                 showInfo("User not found", "No user found with ID: " + userId);
                 return;
             }
 
-            // Rule: event must exist
+            // event must exist in the system
             Event event = eventHandler.findEvent(eventId);
             if (event == null) {
                 showInfo("Event not found", "No event found with ID: " + eventId);
                 return;
             }
 
-            // Rule: event must be Active (not Cancelled)
+            // cannot book a cancelled event
             if (!event.statusActive()) {
                 showInfo("Event cancelled", "You cannot book a cancelled event.");
                 return;
             }
 
-            // Rule: a user cannot book the same event twice (non-cancelled bookings only)
+            // same user cannot book the same event twice (ignore their cancelled bookings)
             for (Booking b : bookings) {
                 if (b.getUserId().equals(userId)
                         && b.getEventId().equals(eventId)
@@ -198,7 +157,7 @@ public class BookingUI extends VBox {
                 }
             }
 
-            // Count how many confirmed bookings this user already has
+            // count how many confirmed bookings this user already has
             int confirmedCount = 0;
             for (Booking b : bookings) {
                 if (b.getUserId().equals(userId) && b.getBookingStatusInt() == CONFIRMED) {
@@ -206,7 +165,7 @@ public class BookingUI extends VBox {
                 }
             }
 
-            // Count how many confirmed seats are taken for this event (to check capacity)
+            // count confirmed seats already taken for this event
             int eventConfirmedCount = 0;
             for (Booking b : bookings) {
                 if (b.getEventId().equals(eventId) && b.getBookingStatusInt() == CONFIRMED) {
@@ -214,10 +173,10 @@ public class BookingUI extends VBox {
                 }
             }
 
-            // Decide whether the booking is Confirmed or Waitlisted
+            // decide if the booking is confirmed or goes to waitlist
             int newStatus;
             if (eventConfirmedCount < event.getCapacity()) {
-                // Event has room — check the user's confirmed booking limit first
+                // event has room, but check if user has hit their booking limit
                 int maxAllowed = getMaxBookings(user);
                 if (confirmedCount >= maxAllowed) {
                     showInfo("Booking limit reached",
@@ -227,15 +186,14 @@ public class BookingUI extends VBox {
                 }
                 newStatus = CONFIRMED;
             } else {
-                // Event is full — place on waitlist (no limit check for waitlisted bookings)
+                // event is full, put them on the waitlist
                 newStatus = WAITLISTED;
             }
 
-            // Create the booking with the current date/time
             String createdAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
             Booking newBooking = new Booking(bookingId, userId, eventId, createdAt, newStatus);
 
-            // Add to the shared list AND to the observable list so the table updates
+            // add to both lists so the table refreshes immediately
             bookings.add(newBooking);
             tableBookings.add(newBooking);
 
@@ -249,12 +207,7 @@ public class BookingUI extends VBox {
             eventIdField.clear();
         });
 
-        // ================================================================
-        // CANCEL BOOKING — action
-        // Select a row in the table and click Cancel Selected.
-        // If the booking was Confirmed, we promote the earliest Waitlisted
-        // booking for the same event to Confirmed automatically.
-        // ================================================================
+        // cancel booking button logic
         cancelBtn.setOnAction(e -> {
             Booking selected = table.getSelectionModel().getSelectedItem();
             if (selected == null) {
@@ -270,16 +223,14 @@ public class BookingUI extends VBox {
             boolean wasConfirmed = (selected.getBookingStatusInt() == CONFIRMED);
             selected.setBookingStatus(CANCELLED);
 
-            // If the cancelled booking was Confirmed, promote the first person
-            // on the waitlist (the one who booked earliest)
+            // if the cancelled booking was confirmed, promote the earliest waitlisted person
             if (wasConfirmed) {
                 String eventId = selected.getEventId();
 
-                // Find the earliest Waitlisted booking for this event
+                // find the waitlisted booking with the earliest createdAt timestamp
                 Booking toPromote = null;
                 for (Booking b : bookings) {
                     if (b.getEventId().equals(eventId) && b.getBookingStatusInt() == WAITLISTED) {
-                        // createdAt is "yyyy-MM-dd'T'HH:mm" — string comparison works for ISO dates
                         if (toPromote == null || b.getCreatedAt().compareTo(toPromote.getCreatedAt()) < 0) {
                             toPromote = b;
                         }
@@ -298,11 +249,7 @@ public class BookingUI extends VBox {
             table.refresh();
         });
 
-        // ================================================================
-        // VIEW USER'S BOOKINGS — action
-        // Looks up every booking where userId matches, then shows them in
-        // a dialog with the event title and booking status.
-        // ================================================================
+        // view user bookings button logic
         viewUserBtn.setOnAction(e -> {
             String searchId = viewUserIdField.getText().trim();
             if (searchId.isEmpty()) {
@@ -310,14 +257,13 @@ public class BookingUI extends VBox {
                 return;
             }
 
-            // Make sure the user exists
             User user = eventHandler.findUser(searchId);
             if (user == null) {
                 showInfo("User not found", "No user found with ID: " + searchId);
                 return;
             }
 
-            // Collect all bookings that belong to this user
+            // collect all bookings for this user
             ArrayList<Booking> userBookings = new ArrayList<>();
             for (Booking b : bookings) {
                 if (b.getUserId().equals(searchId)) {
@@ -330,16 +276,15 @@ public class BookingUI extends VBox {
                 return;
             }
 
-            // Build the text to display in the dialog
+            // build the text shown in the dialog
             StringBuilder sb = new StringBuilder();
             sb.append("User:  ").append(user.getName()).append("\n");
             sb.append("ID:    ").append(user.getUserId()).append("\n");
             sb.append("Type:  ").append(user.getUserType()).append("\n");
             sb.append("Email: ").append(user.getEmail()).append("\n\n");
-            sb.append("--- Bookings (").append(userBookings.size()).append(") ---\n\n");
+            sb.append("Bookings (").append(userBookings.size()).append(")\n\n");
 
             for (Booking b : userBookings) {
-                // Look up the event title so it is human-readable
                 Event event = eventHandler.findEvent(b.getEventId());
                 String eventTitle = (event != null) ? event.getTitle() : "(event not found)";
 
@@ -352,11 +297,7 @@ public class BookingUI extends VBox {
             showDialog("Bookings for " + user.getName(), sb.toString());
         });
 
-        // ================================================================
-        // VIEW EVENT ROSTER — action
-        // Splits the event's bookings into two groups: Confirmed and
-        // Waitlisted (sorted by createdAt, earliest first).
-        // ================================================================
+        // view event roster button logic
         rosterBtn.setOnAction(e -> {
             Event selectedEvent = rosterEventBox.getValue();
             if (selectedEvent == null) {
@@ -364,7 +305,7 @@ public class BookingUI extends VBox {
                 return;
             }
 
-            // Split bookings into Confirmed and Waitlisted for this event
+            // split bookings for this event into confirmed and waitlisted
             ArrayList<Booking> confirmedList  = new ArrayList<>();
             ArrayList<Booking> waitlistedList = new ArrayList<>();
 
@@ -378,8 +319,7 @@ public class BookingUI extends VBox {
                 }
             }
 
-            // Sort the waitlist by createdAt so position 1 is the person who
-            // booked earliest (bubble sort — same approach used in WaitlistUI)
+            // sort waitlist by booking time, earliest first (same bubble sort used in WaitlistUI)
             for (int i = 0; i < waitlistedList.size(); i++) {
                 for (int j = 0; j < waitlistedList.size() - 1; j++) {
                     String t1 = waitlistedList.get(j).getCreatedAt();
@@ -392,39 +332,38 @@ public class BookingUI extends VBox {
                 }
             }
 
-            // Build the roster text
             StringBuilder sb = new StringBuilder();
             sb.append("Event:    ").append(selectedEvent.getTitle()).append("\n");
             sb.append("ID:       ").append(selectedEvent.getEventId()).append("\n");
             sb.append("Status:   ").append(selectedEvent.getStatus()).append("\n");
             sb.append("Capacity: ").append(selectedEvent.getCapacity()).append("\n\n");
 
-            // --- Confirmed section ---
-            sb.append("=== CONFIRMED (").append(confirmedList.size())
-              .append(" / ").append(selectedEvent.getCapacity()).append(") ===\n");
+            // confirmed attendees
+            sb.append("CONFIRMED (").append(confirmedList.size())
+              .append(" / ").append(selectedEvent.getCapacity()).append(")\n");
             if (confirmedList.isEmpty()) {
                 sb.append("  No confirmed bookings.\n");
             } else {
                 for (int i = 0; i < confirmedList.size(); i++) {
-                    Booking b = confirmedList.get(i);
-                    User u    = eventHandler.findUser(b.getUserId());
-                    String userName = (u != null) ? u.getName() : "Unknown";
+                    Booking b   = confirmedList.get(i);
+                    User u      = eventHandler.findUser(b.getUserId());
+                    String name = (u != null) ? u.getName() : "Unknown";
                     sb.append("  ").append(i + 1).append(". ")
-                      .append(b.getUserId()).append(" - ").append(userName).append("\n");
+                      .append(b.getUserId()).append(" - ").append(name).append("\n");
                 }
             }
 
-            // --- Waitlist section ---
-            sb.append("\n=== WAITLIST (").append(waitlistedList.size()).append(") ===\n");
+            // waitlist in order
+            sb.append("\nWAITLIST (").append(waitlistedList.size()).append(")\n");
             if (waitlistedList.isEmpty()) {
                 sb.append("  No one on the waitlist.\n");
             } else {
                 for (int i = 0; i < waitlistedList.size(); i++) {
-                    Booking b = waitlistedList.get(i);
-                    User u    = eventHandler.findUser(b.getUserId());
-                    String userName = (u != null) ? u.getName() : "Unknown";
+                    Booking b   = waitlistedList.get(i);
+                    User u      = eventHandler.findUser(b.getUserId());
+                    String name = (u != null) ? u.getName() : "Unknown";
                     sb.append("  ").append(i + 1).append(". ")
-                      .append(b.getUserId()).append(" - ").append(userName)
+                      .append(b.getUserId()).append(" - ").append(name)
                       .append("  (booked: ").append(b.getCreatedAt()).append(")\n");
                 }
             }
@@ -432,9 +371,7 @@ public class BookingUI extends VBox {
             showDialog("Roster: " + selectedEvent.getTitle(), sb.toString());
         });
 
-        // ----------------------------------------------------------------
-        // Assemble all sections into the VBox (top to bottom)
-        // ----------------------------------------------------------------
+        // add everything to the screen top to bottom
         getChildren().addAll(
             title,
             new Separator(),
@@ -453,19 +390,14 @@ public class BookingUI extends VBox {
         );
     }
 
-    // ====================================================================
-    // Helper: max confirmed bookings allowed per user type
-    // (Student = 3, Staff = 5, Guest = 1)
-    // ====================================================================
+    // returns how many confirmed bookings a user type is allowed to have
     private int getMaxBookings(User user) {
         if (user.getUserType().equals("Student")) return 3;
         if (user.getUserType().equals("Staff"))   return 5;
         return 1; // Guest
     }
 
-    // ====================================================================
-    // Helper: show a simple information popup
-    // ====================================================================
+    // simple popup with a title and message
     private void showInfo(String title, String msg) {
         Alert alert = new Alert(Alert.AlertType.INFORMATION);
         alert.setTitle(title);
@@ -474,10 +406,7 @@ public class BookingUI extends VBox {
         alert.showAndWait();
     }
 
-    // ====================================================================
-    // Helper: show multi-line text in a scrollable dialog
-    // Used for View User Bookings and View Event Roster
-    // ====================================================================
+    // popup with a scrollable text area, used for the user bookings and roster views
     private void showDialog(String title, String content) {
         TextArea area = new TextArea(content);
         area.setEditable(false);
