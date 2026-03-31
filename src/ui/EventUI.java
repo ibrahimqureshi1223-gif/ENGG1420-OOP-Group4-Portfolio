@@ -8,8 +8,11 @@ import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.VBox;
+import modules.event.Concert;
 import modules.event.Event;
 import modules.event.EventHandler;
+import modules.event.Seminar;
+import modules.event.Workshop;
 
 public class EventUI extends VBox {
 
@@ -30,6 +33,13 @@ public class EventUI extends VBox {
         TextField dateTimeField = new TextField();
         TextField locationField = new TextField();
         TextField capacityField = new TextField();
+        TextField extraField = new TextField();
+
+        ComboBox<String> eventTypeBox = new ComboBox<>();
+        eventTypeBox.getItems().addAll("Workshop", "Seminar", "Concert");
+        eventTypeBox.setValue("Workshop");
+
+        Label extraLabel = new Label("Topic:");
 
         Button addBtn = new Button("Add Event");
         Button cancelBtn = new Button("Cancel Selected");
@@ -62,7 +72,13 @@ public class EventUI extends VBox {
         form.add(new Label("Capacity:"), 0, 4);
         form.add(capacityField, 1, 4);
 
-        form.add(addBtn, 1, 5);
+        form.add(new Label("Event Type:"), 0, 5);
+        form.add(eventTypeBox, 1, 5);
+
+        form.add(extraLabel, 0, 6);
+        form.add(extraField, 1, 6);
+
+        form.add(addBtn, 1, 7);
 
         TableView<Event> table = new TableView<>(events);
 
@@ -84,7 +100,10 @@ public class EventUI extends VBox {
         TableColumn<Event, String> statusCol = new TableColumn<>("Status");
         statusCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().statusActive() ? "Active" : "Cancelled"));
 
-        table.getColumns().addAll(idCol, nameCol, dateCol, locCol, capCol, statusCol);
+        TableColumn<Event, String> typeCol = new TableColumn<>("Type");
+        typeCol.setCellValueFactory(d -> new SimpleStringProperty(d.getValue().getEventType()));
+
+        table.getColumns().addAll(idCol, nameCol, dateCol, locCol, capCol, statusCol, typeCol);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
         VBox searchSection = new VBox(10);
@@ -95,14 +114,30 @@ public class EventUI extends VBox {
             filterBox
         );
 
+        eventTypeBox.setOnAction(e -> {
+            String type = eventTypeBox.getValue();
+
+            if (type.equals("Workshop")) {
+                extraLabel.setText("Topic:");
+            } else if (type.equals("Seminar")) {
+                extraLabel.setText("Speaker Name:");
+            } else {
+                extraLabel.setText("Age Restriction:");
+            }
+
+            extraField.clear();
+        });
+
         addBtn.setOnAction(e -> {
             String eventId = eventIdField.getText().trim();
             String titleText = titleField.getText().trim();
             String dateTime = dateTimeField.getText().trim();
             String location = locationField.getText().trim();
             String capacityText = capacityField.getText().trim();
+            String eventType = eventTypeBox.getValue();
+            String extraText = extraField.getText().trim();
 
-            if (eventId.isEmpty() || titleText.isEmpty() || dateTime.isEmpty() || location.isEmpty() || capacityText.isEmpty()) {
+            if (eventId.isEmpty() || titleText.isEmpty() || dateTime.isEmpty() || location.isEmpty() || capacityText.isEmpty() || extraText.isEmpty()) {
                 showInfo("Missing fields", "Fill in all fields.");
                 return;
             }
@@ -120,15 +155,33 @@ public class EventUI extends VBox {
                 return;
             }
 
-            Event newEvent = new Event(eventId, titleText, dateTime, location, capacity, true);
+            Event newEvent = null;
+
+            if (eventType.equals("Workshop")) {
+                newEvent = new Workshop(eventId, titleText, dateTime, location, capacity, true, extraText);
+            } else if (eventType.equals("Seminar")) {
+                newEvent = new Seminar(eventId, titleText, dateTime, location, capacity, true, extraText);
+            } else if (eventType.equals("Concert")) {
+                newEvent = new Concert(eventId, titleText, dateTime, location, capacity, true, extraText);
+            }
+
+            // /error trapping
+            if (newEvent == null) {
+                showInfo("Error", "Could not create event.");
+                return;
+            }
+
             eventHandler.addEvent(newEvent);
-            events.add(newEvent);
+            events.setAll(eventHandler.getAllEvents());
 
             eventIdField.clear();
             titleField.clear();
             dateTimeField.clear();
             locationField.clear();
             capacityField.clear();
+            extraField.clear();
+            eventTypeBox.setValue("Workshop");
+            extraLabel.setText("Topic:");
         });
 
         searchBtn.setOnAction(e -> {
@@ -147,7 +200,6 @@ public class EventUI extends VBox {
                 showInfo("No event selected", "Pick an event to cancel.");
                 return;
             }
-            // use eventHandler to cancel so waitlist gets cleared too -> changes made by mohamed sammour
             eventHandler.eventHandlerCancel(selected.getEventId());
             table.refresh();
         });
