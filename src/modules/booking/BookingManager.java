@@ -21,6 +21,8 @@ public class BookingManager {
         this.bookings = eventHandler.getAllBookings();
         this.waitlists = new ArrayList<>();
         this.nextBookingId = bookings.size() + 1;
+
+        rebuildWaitlists();
     }
 
     public Booking bookEvent(String userId, String eventId) {
@@ -162,5 +164,41 @@ public class BookingManager {
             waitlists.add(wl);
         }
         return wl;
+    }
+
+    private void rebuildWaitlists() {
+        ArrayList<Booking> waitlistedBookings = new ArrayList<Booking>();
+
+        for (int i = 0; i < bookings.size(); i++) {
+            Booking booking = bookings.get(i);
+            if (booking.getBookingStatusInt() == 1) {
+                waitlistedBookings.add(booking);
+            }
+        }
+
+        // sort by booking time so waitlist order is oldest first
+        for (int i = 0; i < waitlistedBookings.size(); i++) {
+            for (int j = 0; j < waitlistedBookings.size() - 1; j++) {
+                String t1 = waitlistedBookings.get(j).getCreatedAt();
+                String t2 = waitlistedBookings.get(j + 1).getCreatedAt();
+
+                if (t1.compareTo(t2) > 0) {
+                    Booking temp = waitlistedBookings.get(j);
+                    waitlistedBookings.set(j, waitlistedBookings.get(j + 1));
+                    waitlistedBookings.set(j + 1, temp);
+                }
+            }
+        }
+
+        for (int i = 0; i < waitlistedBookings.size(); i++) {
+            Booking booking = waitlistedBookings.get(i);
+            Event event = eventHandler.findEvent(booking.getEventId());
+
+            // /error trapping
+            if (event != null && event.statusActive()) {
+                Waitlist wl = findOrCreateWaitlist(event);
+                wl.addToWaitlist(booking);
+            }
+        }
     }
 }
