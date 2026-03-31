@@ -6,9 +6,12 @@ import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import modules.event.Event;
 import modules.event.EventHandler;
+
+import java.util.ArrayList;
 
 public class EventUI extends VBox {
 
@@ -53,6 +56,21 @@ public class EventUI extends VBox {
         form.add(capacityField, 1, 4);
 
         form.add(addBtn, 1, 5);
+
+        // simple search/filter controls
+        TextField searchField = new TextField();
+        searchField.setPromptText("Search title");
+
+        ComboBox<String> typeBox = new ComboBox<>();
+        typeBox.getItems().addAll("Workshop", "Seminar", "Concert");
+        typeBox.setPromptText("Pick type");
+
+        Button searchBtn = new Button("Search");
+        Button filterBtn = new Button("Filter");
+        Button showAllBtn = new Button("Show All");
+
+        HBox searchBar = new HBox(10);
+        searchBar.getChildren().addAll(searchField, searchBtn, typeBox, filterBtn, showAllBtn);
 
         TableView<Event> table = new TableView<>(events);
 
@@ -104,7 +122,8 @@ public class EventUI extends VBox {
 
             Event newEvent = new Event(eventId, titleText, dateTime, location, capacity, true);
             eventHandler.addEvent(newEvent);
-            events.add(newEvent);
+            events.clear();
+            events.addAll(eventHandler.getAllEvents());
 
             eventIdField.clear();
             titleField.clear();
@@ -119,11 +138,42 @@ public class EventUI extends VBox {
                 showInfo("No event selected", "Pick an event to cancel.");
                 return;
             }
+
             selected.statusCancelled();
             table.refresh();
         });
 
-        getChildren().addAll(title, form, table, cancelBtn);
+        searchBtn.setOnAction(e -> {
+            String text = searchField.getText().trim();
+            ArrayList<Event> results = eventHandler.searchEventsByTitle(text);
+
+            events.clear();
+            events.addAll(results);
+        });
+
+        filterBtn.setOnAction(e -> {
+            String type = typeBox.getValue();
+
+            // /error trapping
+            if (type == null) {
+                showInfo("No type selected", "Pick an event type first.");
+                return;
+            }
+
+            ArrayList<Event> results = eventHandler.filterEventsByType(type);
+
+            events.clear();
+            events.addAll(results);
+        });
+
+        showAllBtn.setOnAction(e -> {
+            events.clear();
+            events.addAll(eventHandler.getAllEvents());
+            searchField.clear();
+            typeBox.setValue(null);
+        });
+
+        getChildren().addAll(title, form, searchBar, table, cancelBtn);
     }
 
     private void showInfo(String title, String msg) {
