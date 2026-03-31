@@ -1,11 +1,11 @@
 package modules.booking;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 import modules.event.*;
 import modules.user.*;
 import modules.waitlist.*;
-import java.util.*;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
 public class BookingManager {
     private ArrayList<Booking> bookings;
@@ -100,10 +100,10 @@ public class BookingManager {
                 wl.promoteFirst();
             }
         } else {
-            // Was waitlisted — remove from waitlist
+            // Was waitlisted — remove just this one booking from waitlist
             Waitlist wl = findWaitlist(eventId);
             if (wl != null) {
-                wl.removeFromWaitlist();
+                wl.removeSpecificBooking(booking.getBookingId());
             }
         }
 

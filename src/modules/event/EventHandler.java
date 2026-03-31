@@ -1,6 +1,7 @@
 package modules.event;
 import modules.booking.Booking;
 import modules.user.User;
+import modules.waitlist.Waitlist;
 
 import java.util.*;
 
@@ -9,6 +10,7 @@ public class EventHandler {
     public ArrayList<Event> eventList;
     private ArrayList<User> userList = new ArrayList<>();
     private ArrayList<Booking> bookingList = new ArrayList<>();
+    private ArrayList<Waitlist> waitlists;
     //Create array list attribute to store event data,
     // array list chosen as the number of events is variable and dynamic
     //Stores objects of event class, NOTE: (Returns Event type)
@@ -17,6 +19,7 @@ public class EventHandler {
         eventList = new ArrayList<Event>();
         userList = new ArrayList<User>();
         bookingList = new ArrayList<Booking>();
+        waitlists = new ArrayList<Waitlist>();
         //empty ArrayList for defualt constructor
     }
 
@@ -199,6 +202,11 @@ public class EventHandler {
         return results;
     }
 
+    // setter for waitlists so BookingManager can share waitlists with EventHandler
+    public void setWaitlists(ArrayList<Waitlist> waitlists) {
+        this.waitlists = waitlists;
+    }
+
 
     //-------------------------------------------------
     public void listEvents(){
@@ -219,6 +227,16 @@ public class EventHandler {
         }
 
         event.statusCancelled();
+
+        // clear the waitlist for this cancelled event
+        for (int i = 0; i < waitlists.size(); i++) {
+            Waitlist wl = waitlists.get(i);
+            if (wl.getEvent().getEventId().equals(eventId)) {
+                wl.clearWaitlist();
+                break;
+            }
+        }
+
         return true; //event was canceled
 
     }

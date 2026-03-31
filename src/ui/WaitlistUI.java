@@ -217,7 +217,8 @@ public class WaitlistUI extends VBox {
 
                 Waitlist m = findWaitlist(book.getEventId());
                 if(m != null){
-                    m.removeFromWaitlist();
+                    // remove only this specific booking from the waitlist queue
+                    m.removeSpecificBooking(bookingId);
                 }
 
                 return 1;
