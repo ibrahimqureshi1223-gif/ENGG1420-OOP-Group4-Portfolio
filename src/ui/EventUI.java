@@ -211,10 +211,37 @@ public class EventUI extends VBox {
                 return;
             }
 
-            boolean updated = eventHandler.updateEvent(selected.getEventId(), titleText, dateTime, location, capacity);
-            if (!updated) {
+            String eventType = eventTypeBox.getValue();
+            String extraText = extraField.getText().trim();
+
+            if (extraText.isEmpty()) {
+                showInfo("Missing fields", "Fill in the extra field too.");
+                return;
+            }
+
+            Event updatedEvent = createEventObject(
+                selected.getEventId(),
+                titleText,
+                dateTime,
+                location,
+                capacity,
+                selected.statusActive(),
+                eventType,
+                extraText
+            );
+
+            // /error trapping
+            if (updatedEvent == null) {
                 showInfo("Update failed", "Could not update the selected event.");
                 return;
+            }
+
+            for (int i = 0; i < eventHandler.getAllEvents().size(); i++) {
+                Event event = eventHandler.getAllEvents().get(i);
+                if (event.getEventId().equals(selected.getEventId())) {
+                    eventHandler.getAllEvents().set(i, updatedEvent);
+                    break;
+                }
             }
 
             events.setAll(eventHandler.getAllEvents());
@@ -278,5 +305,18 @@ public class EventUI extends VBox {
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();
+    }
+
+    private Event createEventObject(String eventId, String title, String dateTime, String location,
+                                    int capacity, boolean status, String eventType, String extraText) {
+        if (eventType.equals("Workshop")) {
+            return new Workshop(eventId, title, dateTime, location, capacity, status, extraText);
+        } else if (eventType.equals("Seminar")) {
+            return new Seminar(eventId, title, dateTime, location, capacity, status, extraText);
+        } else if (eventType.equals("Concert")) {
+            return new Concert(eventId, title, dateTime, location, capacity, status, extraText);
+        }
+
+        return null;
     }
 }

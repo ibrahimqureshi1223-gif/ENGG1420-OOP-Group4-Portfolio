@@ -31,6 +31,7 @@ public class BookingManagerTest {
         eventHandler.addEvent(workshop);
 
         manager = new BookingManager(users, eventHandler);
+        eventHandler.setWaitlists(manager.getWaitlists());
     }
 
     /**
@@ -97,5 +98,57 @@ public class BookingManagerTest {
 
         Booking duplicate = manager.bookEvent("U001", "E101");
         assertNull("Duplicate booking should be blocked (null)", duplicate);
+    }
+
+    /**
+     * Test 5: Cancel event -> all related bookings become cancelled
+     */
+    @Test
+    public void testCancelEventCancelsAllBookings() {
+        Booking confirmed = manager.bookEvent("U001", "E101");
+        manager.bookEvent("U002", "E101");
+        Booking waitlisted = manager.bookEvent("U003", "E101");
+
+        boolean cancelled = eventHandler.eventHandlerCancel("E101");
+
+        assertTrue("Event cancel should succeed", cancelled);
+        assertEquals("Confirmed booking should be Cancelled", 2, confirmed.getBookingStatusInt());
+        assertEquals("Waitlisted booking should be Cancelled", 2, waitlisted.getBookingStatusInt());
+    }
+
+    /**
+     * Test 6: Existing waitlisted bookings rebuild in correct order
+     */
+    @Test
+    public void testRebuildWaitlistFromSavedBookings() {
+        ArrayList<User> localUsers = new ArrayList<User>();
+        localUsers.add(new Student("U010", "Dan", "dan@uoguelph.ca"));
+        localUsers.add(new Student("U011", "Emma", "emma@uoguelph.ca"));
+        localUsers.add(new Student("U012", "Faye", "faye@uoguelph.ca"));
+
+        EventHandler localHandler = new EventHandler();
+        localHandler.addUser(localUsers.get(0));
+        localHandler.addUser(localUsers.get(1));
+        localHandler.addUser(localUsers.get(2));
+
+        Event event = new Workshop("E200", "Saved Event", "2026-04-01T10:00",
+                "Room 100", 1, true, "Testing");
+        localHandler.addEvent(event);
+
+        Booking confirmed = new Booking("B0001", "U010", "E200", "2026-04-01T09:00", 0);
+        Booking firstWaitlisted = new Booking("B0002", "U011", "E200", "2026-04-01T09:05", 1);
+        Booking secondWaitlisted = new Booking("B0003", "U012", "E200", "2026-04-01T09:10", 1);
+
+        localHandler.addBooking(confirmed);
+        localHandler.addBooking(firstWaitlisted);
+        localHandler.addBooking(secondWaitlisted);
+
+        BookingManager localManager = new BookingManager(localUsers, localHandler);
+
+        boolean cancelled = localManager.cancelBooking("B0001");
+
+        assertTrue("Cancel should succeed", cancelled);
+        assertEquals("First waitlisted booking should be promoted first", 0, firstWaitlisted.getBookingStatusInt());
+        assertEquals("Second waitlisted booking should stay waitlisted", 1, secondWaitlisted.getBookingStatusInt());
     }
 }

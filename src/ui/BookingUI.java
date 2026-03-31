@@ -43,9 +43,6 @@ public class BookingUI extends VBox {
         Label addLabel = new Label("Add Booking");
         addLabel.setStyle("-fx-font-weight: bold;");
 
-        TextField bookingIdField = new TextField();
-        bookingIdField.setPromptText("e.g. B5001");
-
         TextField userIdField = new TextField();
         userIdField.setPromptText("e.g. U001");
 
@@ -58,13 +55,11 @@ public class BookingUI extends VBox {
         GridPane form = new GridPane();
         form.setHgap(10);
         form.setVgap(10);
-        form.add(new Label("Booking ID:"), 0, 0);
-        form.add(bookingIdField,           1, 0);
-        form.add(new Label("User ID:"),    0, 1);
-        form.add(userIdField,              1, 1);
-        form.add(new Label("Event ID:"),   0, 2);
-        form.add(eventIdField,             1, 2);
-        form.add(addBtn,                   1, 3);
+        form.add(new Label("User ID:"),    0, 0);
+        form.add(userIdField,              1, 0);
+        form.add(new Label("Event ID:"),   0, 1);
+        form.add(eventIdField,             1, 1);
+        form.add(addBtn,                   1, 2);
 
         // table showing all bookings in the system
         TableView<Booking> table = new TableView<>(tableBookings);
@@ -110,22 +105,13 @@ public class BookingUI extends VBox {
 
         // add booking button logic
         addBtn.setOnAction(e -> {
-            String bookingId = bookingIdField.getText().trim();
             String userId    = userIdField.getText().trim();
             String eventId   = eventIdField.getText().trim();
 
             // all fields must be filled
-            if (bookingId.isEmpty() || userId.isEmpty() || eventId.isEmpty()) {
-                showInfo("Missing fields", "Please fill in Booking ID, User ID, and Event ID.");
+            if (userId.isEmpty() || eventId.isEmpty()) {
+                showInfo("Missing fields", "Please fill in User ID and Event ID.");
                 return;
-            }
-
-            // booking ID must not already exist
-            for (Booking b : bookings) {
-                if (b.getBookingId().equalsIgnoreCase(bookingId)) {
-                    showInfo("Duplicate ID", "A booking with ID " + bookingId + " already exists.");
-                    return;
-                }
             }
 
             // /error trapping
@@ -161,7 +147,6 @@ public class BookingUI extends VBox {
                 showInfo("Booking created", "Event is full. " + user.getName() + " has been added to the waitlist.");
             }
 
-            bookingIdField.clear();
             userIdField.clear();
             eventIdField.clear();
         });

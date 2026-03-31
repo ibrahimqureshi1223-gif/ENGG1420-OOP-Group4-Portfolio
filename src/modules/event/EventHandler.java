@@ -43,7 +43,7 @@ public class EventHandler {
         }
 
         //Does bookingId already exist? if so do not create another booking
-        if (findEvent(booking.getBookingId()) != null){
+        if (findBooking(booking.getBookingId()) != null){
             return  false;
         }
 
@@ -61,7 +61,7 @@ public class EventHandler {
         }
 
         //Does userId already exist? if so do not create another user
-        if (findEvent(user.getUserId()) != null){
+        if (findUser(user.getUserId()) != null){
             return  false;
         }
 
