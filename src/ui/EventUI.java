@@ -147,7 +147,8 @@ public class EventUI extends VBox {
                 showInfo("No event selected", "Pick an event to cancel.");
                 return;
             }
-            selected.statusCancelled();
+            // use eventHandler to cancel so waitlist gets cleared too -> changes made by mohamed sammour
+            eventHandler.eventHandlerCancel(selected.getEventId());
             table.refresh();
         });
 
