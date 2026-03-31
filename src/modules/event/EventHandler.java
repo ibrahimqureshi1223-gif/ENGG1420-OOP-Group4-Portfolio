@@ -228,6 +228,14 @@ public class EventHandler {
 
         event.statusCancelled();
 
+        // cancel all bookings for this event
+        for (int i = 0; i < bookingList.size(); i++) {
+            Booking booking = bookingList.get(i);
+            if (booking.getEventId().equals(eventId) && booking.getBookingStatusInt() != 2) {
+                booking.setBookingStatus(2);
+            }
+        }
+
         // clear the waitlist for this cancelled event
         for (int i = 0; i < waitlists.size(); i++) {
             Waitlist wl = waitlists.get(i);
