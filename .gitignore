@@ -4,6 +4,9 @@ out/
 !**/src/test/**/out/
 .kotlin
 
+### JavaFX SDK ###
+javafx-sdk-25.0.2/
+
 ### Eclipse ###
 .apt_generated
 .classpath
@@ -28,3 +31,6 @@ bin/
 
 ### Mac OS ###
 .DS_Store
+
+### IDE Config ###
+.idea/

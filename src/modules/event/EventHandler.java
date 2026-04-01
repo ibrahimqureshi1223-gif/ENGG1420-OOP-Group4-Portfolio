@@ -1,17 +1,74 @@
 package modules.event;
+import modules.booking.Booking;
+import modules.user.User;
+import modules.waitlist.Waitlist;
 
 import java.util.*;
 
 public class EventHandler {
 
     public ArrayList<Event> eventList;
+    private ArrayList<User> userList = new ArrayList<>();
+    private ArrayList<Booking> bookingList = new ArrayList<>();
+    private ArrayList<Waitlist> waitlists;
     //Create array list attribute to store event data,
     // array list chosen as the number of events is variable and dynamic
     //Stores objects of event class, NOTE: (Returns Event type)
 
     public EventHandler(){
         eventList = new ArrayList<Event>();
+        userList = new ArrayList<User>();
+        bookingList = new ArrayList<Booking>();
+        waitlists = new ArrayList<Waitlist>();
         //empty ArrayList for defualt constructor
+    }
+
+    public ArrayList<User> getAllUsers() {
+        return userList;
+    }
+
+    public ArrayList<Event> getAllEvents() {
+        return eventList;
+    }
+
+    public ArrayList<Booking> getAllBookings() {
+        return bookingList;
+    }
+
+    public boolean addBooking(Booking booking){
+
+        //if event does not exist trap error and return false
+        if(booking == null){
+            return false;
+        }
+
+        //Does bookingId already exist? if so do not create another booking
+        if (findBooking(booking.getBookingId()) != null){
+            return  false;
+        }
+
+        //if it doesnt exist, add booking to list and return true.
+        bookingList.add(booking);
+        return true;
+
+    }
+
+    public boolean addUser(User user){
+
+        //if event does not exist trap error and return false
+        if(user == null){
+            return false;
+        }
+
+        //Does userId already exist? if so do not create another user
+        if (findUser(user.getUserId()) != null){
+            return  false;
+        }
+
+        //if it doesnt exist, add user to list and return true.
+        userList.add(user);
+        return true;
+
     }
 
 
@@ -53,6 +110,44 @@ public class EventHandler {
 
     }
 
+    public Booking findBooking(String bookingId){
+
+        //search through array to find bookingid
+        for (int i = 0; i < bookingList.size(); i++) {
+
+            //look at booking id at I, see if it equals the booking id we want
+            if (bookingList.get(i).getBookingId().equals(bookingId)){
+                return bookingList.get(i);
+
+            }
+
+        }
+
+        return null; //nothing found
+
+    }
+
+    public User findUser(String userId){
+
+        //search through array to find userid
+        for (int i = 0; i < userList.size(); i++) {
+
+            //look at user id at I, see if it equals the user id we want
+            if (userList.get(i).getUserId().equals(userId)){
+                return userList.get(i);
+
+            }
+
+        }
+
+        return null; //nothing found
+
+    }
+
+    public void removeBooking(Booking booking) {
+        bookingList.remove(booking);
+    }
+
     public boolean updateEvent(String eventId, String title, String dateTime, String location, int capacity){
 
         Event event = findEvent(eventId);//create object with desired id
@@ -69,34 +164,47 @@ public class EventHandler {
         return true;//successful
     }
 
-    public void searchEvent(String eventName){
+    public ArrayList<Event> searchEventsByTitle(String eventName) {
+        ArrayList<Event> results = new ArrayList<>();
 
+        if (eventName == null || eventName.trim().isEmpty()) {
+            results.addAll(eventList);
+            return results;
+        }
 
-        String desiredEvent = eventName.toLowerCase(); //event we want
+        String desiredEvent = eventName.trim().toLowerCase();
 
         for (int i = 0; i < eventList.size(); i++) {
-
-
-            String temp = eventList.get(i).getTitle().toLowerCase(); //temp variable that holds the desired event
-
-            if(temp.contains(desiredEvent)){ //compare each index stored in temp to the desiredEvent
-                System.out.println(eventList.get(i).getList()); //get the list of the event at i
+            String temp = eventList.get(i).getTitle().toLowerCase();
+            if (temp.contains(desiredEvent)) {
+                results.add(eventList.get(i));
             }
-
         }
+
+        return results;
     }
 
 
-    public void eventFilter(String eventType){
+    public ArrayList<Event> filterEventsByType(String eventType) {
+        ArrayList<Event> results = new ArrayList<>();
+
+        if (eventType == null || eventType.equalsIgnoreCase("All")) {
+            results.addAll(eventList);
+            return results;
+        }
 
         for (int i = 0; i < eventList.size(); i++) {
-
-            //if event at index's event type equals the desired event type
-            if(eventList.get(i).getEventType().equals(eventType)){
-                System.out.println(eventList.get(i).getList());
+            if (eventList.get(i).getEventType().equalsIgnoreCase(eventType)) {
+                results.add(eventList.get(i));
             }
         }
 
+        return results;
+    }
+
+    // setter for waitlists so BookingManager can share waitlists with EventHandler
+    public void setWaitlists(ArrayList<Waitlist> waitlists) {
+        this.waitlists = waitlists;
     }
 
 
@@ -119,14 +227,26 @@ public class EventHandler {
         }
 
         event.statusCancelled();
+
+        // cancel all bookings for this event
+        for (int i = 0; i < bookingList.size(); i++) {
+            Booking booking = bookingList.get(i);
+            if (booking.getEventId().equals(eventId) && booking.getBookingStatusInt() != 2) {
+                booking.setBookingStatus(2);
+            }
+        }
+
+        // clear the waitlist for this cancelled event
+        for (int i = 0; i < waitlists.size(); i++) {
+            Waitlist wl = waitlists.get(i);
+            if (wl.getEvent().getEventId().equals(eventId)) {
+                wl.clearWaitlist();
+                break;
+            }
+        }
+
         return true; //event was canceled
 
     }
-
-
-
-
-
-
 
 }//class

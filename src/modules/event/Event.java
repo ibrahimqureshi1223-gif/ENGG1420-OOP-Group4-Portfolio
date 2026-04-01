@@ -89,6 +89,14 @@ public class Event {
         this.status = false;
     }
 
+    public String getStatus() {
+        if (status) {
+            return "Active";
+        } else {
+            return "Cancelled";
+        }
+    }
+
     //-------------------------------------------------
 
     public String getEventType(){
@@ -112,5 +120,10 @@ public class Event {
         + " | Capacity: " + capacity + " | Status: " + a + " | Type: " + getEventType());
     }
 
+    // Used by ComboBox dropdowns in the UI to display a readable event name
+    @Override
+    public String toString() {
+        return eventId + " - " + title;
+    }
 
 }
