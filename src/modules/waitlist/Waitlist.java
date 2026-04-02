@@ -97,8 +97,7 @@ public class Waitlist {
 
     // this method chnages the rank of the first booking in the waitlist to confirmed
     public void promoteFirst() {
-        // First, check if there's anyone in the waitlist
-        // If the queue is empty, there's no one to promote
+        // First, check if there's anyone in the waitlist, If the queue is empty, there's no one to promote
         if (waitlistQueue.size() == 0) {
             return; // No one to promote, so just return without doing anything
         }
