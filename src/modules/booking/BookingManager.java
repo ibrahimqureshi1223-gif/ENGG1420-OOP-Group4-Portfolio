@@ -211,7 +211,6 @@ public class BookingManager {
         }
 
         // sort by booking time so waitlist order is oldest first, using bubble sort
-        
         for (int i = 0; i < waitlistedBookings.size(); i++) {
             for (int j = 0; j < waitlistedBookings.size() - 1; j++) {
                 String t1 = waitlistedBookings.get(j).getCreatedAt();

@@ -17,7 +17,7 @@ public class EventHandler {
         userList = new ArrayList<User>();
         bookingList = new ArrayList<Booking>();
         waitlists = new ArrayList<Waitlist>();
-        //empty ArrayList for defualt constructor
+        // empty ArrayList for defualt constructor
     }
 
     public ArrayList<User> getAllUsers() {
@@ -34,12 +34,12 @@ public class EventHandler {
 
     public boolean addBooking(Booking booking){
 
-        //if event does not exist trap error and return false
+        //if booking is null return false
         if(booking == null){
             return false;
         }
 
-        //Does bookingId already exist? if so do not create another booking
+        //check if bookingId already exist if so do not create another booking
         if (findBooking(booking.getBookingId()) != null){
             return  false;
         }
@@ -202,7 +202,6 @@ public class EventHandler {
     }
 
 
-    //-------------------------------------------------
     public void listEvents(){
         //go through list, print out event details on a line using the getList
         for (int i = 0; i < eventList.size(); i++) {
