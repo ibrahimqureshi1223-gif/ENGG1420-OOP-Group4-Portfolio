@@ -35,56 +35,78 @@ public class BookingManagerTest {
         eventHandler.setWaitlists(manager.getWaitlists());
     }
 
+    // TEST 1: Booking with available capacity should be Confirmed
+    // Event E101 has capacity 2, only 1 user is booking so there is room
+    // Expected result: booking status = 0 (Confirmed)
     @Test
     public void testBookingUnderCapacity() {
-        // if event has room booking should be confirmed
+        // book U001 into E101 — event has 2 spots and 0 are taken so there is space
         Booking booking = manager.bookEvent("U001", "E101");
 
+        // check that the booking was actually created (not null)
         assertNotNull("Booking should be created", booking);
+        // check that status int is 0 which means Confirmed
         assertEquals("Booking should be Confirmed", 0, booking.getBookingStatusInt());
+        // also check the string version returns "Confirmed"
         assertEquals("Booking status string should say Confirmed", "Confirmed", booking.getBookingStatus());
     }
 
+    // TEST 2: Booking when event is full should go to Waitlist
+    // Fill up E101 (capacity 2) with 2 users, then a 3rd tries to book
+    // Expected result: 3rd booking status = 1 (Waitlisted)
     @Test
     public void testBookingWhenFullGoesToWaitlist() {
-        // if event is full next booking should go to waitlist
-        // fill the event first
-        manager.bookEvent("U001", "E101");
-        manager.bookEvent("U002", "E101");
+        // fill the event to max capacity (2 spots)
+        manager.bookEvent("U001", "E101"); // takes spot 1
+        manager.bookEvent("U002", "E101"); // takes spot 2, event is now full
 
-        // this one should go to waitlist
+        // U003 tries to book but event is full — should be waitlisted
         Booking waitlisted = manager.bookEvent("U003", "E101");
 
+        // check booking was created (not null — it still gets created, just as waitlisted)
         assertNotNull("Waitlisted booking should be created", waitlisted);
+        // check status int is 1 which means Waitlisted
         assertEquals("Booking should be Waitlisted", 1, waitlisted.getBookingStatusInt());
+        // also check the string version returns "Waitlisted"
         assertEquals("Booking status string should say Waitlisted", "Waitlisted", waitlisted.getBookingStatus());
     }
 
+    // TEST 3: Cancelling a confirmed booking should promote the first waitlisted user
+    // Fill event, waitlist U003, then cancel U001's confirmed booking
+    // Expected result: U003 goes from Waitlisted (1) to Confirmed (0)
     @Test
     public void testCancelConfirmedPromotesWaitlisted() {
-        // cancelling a confirmed booking should promote first waitlisted
-        // make 2 confirmed and 1 waitlisted
-        Booking b1 = manager.bookEvent("U001", "E101");
-        manager.bookEvent("U002", "E101");
-        Booking waitlisted = manager.bookEvent("U003", "E101");
+        // set up: 2 confirmed bookings and 1 waitlisted
+        Booking b1 = manager.bookEvent("U001", "E101");       // confirmed (spot 1)
+        manager.bookEvent("U002", "E101");                      // confirmed (spot 2)
+        Booking waitlisted = manager.bookEvent("U003", "E101"); // waitlisted (event full)
 
+        // verify U003 is waitlisted before we cancel anything
         assertEquals("Before cancel: waitlisted booking should be Waitlisted", 1, waitlisted.getBookingStatusInt());
 
-        // cancel first confirmed booking
+        // cancel U001's confirmed booking — this should free up a spot
         boolean cancelled = manager.cancelBooking(b1.getBookingId());
 
+        // check the cancellation worked
         assertTrue("Cancel should succeed", cancelled);
+        // check U001's booking is now Cancelled (status 2)
         assertEquals("Cancelled booking should be Cancelled", 2, b1.getBookingStatusInt());
+        // check U003 got promoted from Waitlisted to Confirmed automatically
         assertEquals("Waitlisted booking should now be Confirmed", 0, waitlisted.getBookingStatusInt());
     }
 
+    // TEST 4: Same user booking the same event twice should be blocked
+    // U001 books E101 once (success), then tries again (should return null)
+    // Expected result: second booking returns null (duplicate blocked)
     @Test
     public void testDuplicateBookingBlocked() {
-        // same user should not be able to book same event twice
+        // first booking should work fine
         Booking first = manager.bookEvent("U001", "E101");
         assertNotNull("First booking should succeed", first);
 
+        // second booking for SAME user + SAME event should be rejected
         Booking duplicate = manager.bookEvent("U001", "E101");
+        // null means the booking was blocked
         assertNull("Duplicate booking should be blocked (null)", duplicate);
     }
 
