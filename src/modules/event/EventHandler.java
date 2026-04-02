@@ -11,9 +11,7 @@ public class EventHandler {
     private ArrayList<User> userList = new ArrayList<>();
     private ArrayList<Booking> bookingList = new ArrayList<>();
     private ArrayList<Waitlist> waitlists;
-    //Create array list attribute to store event data,
-    // array list chosen as the number of events is variable and dynamic
-    //Stores objects of event class, NOTE: (Returns Event type)
+    //Create an aray list attribute to store event data
 
     public EventHandler(){
         eventList = new ArrayList<Event>();
@@ -70,10 +68,6 @@ public class EventHandler {
         return true;
 
     }
-
-
-    //-------------------------------------------------
-
 
     public boolean addEvent(Event event){
 
@@ -165,7 +159,6 @@ public class EventHandler {
     }
 
     // searches events by title and returns a list of matches
-    // supports partial matching so you dont need the full title
     public ArrayList<Event> searchEventsByTitle(String eventName) {
         ArrayList<Event> results = new ArrayList<>();
 
@@ -191,9 +184,8 @@ public class EventHandler {
 
 
     // filters events by their type (Workshop, Seminar, Concert)
-    // if "All" is selected, returns the full list
     public ArrayList<Event> filterEventsByType(String eventType) {
-        ArrayList<Event> results = new ArrayList<>();
+        ArrayList<Event> results = new ArrayList<>(); // if "All" is selected, returns the full list
 
         // if no type selected or "All" chosen, return everything
         if (eventType == null || eventType.equalsIgnoreCase("All")) {
@@ -211,9 +203,7 @@ public class EventHandler {
         return results;
     }
 
-    // setter for waitlists so BookingManager can share waitlists with EventHandler
-    // this is called by Main.java after creating BookingManager
-    // we need this so EventHandler can access waitlists when events are cancelled
+    // setter for waitlists so BookingManager can share waitlists with EventHandler, needed for when events are cancelled
     public void setWaitlists(ArrayList<Waitlist> waitlists) {
         this.waitlists = waitlists;
     }
@@ -228,37 +218,27 @@ public class EventHandler {
     }
 
     // cancels an event and clears its waitlist
-    // this is called when the admin clicks "Cancel Selected" in the Event UI
-    // what happens:
-    // 1. mark the event as cancelled (status = false)
-    // 2. cancel all bookings for this event (set status to 2)
-    // 3. clear the waitlist for this event (everyone is removed)
     public boolean eventHandlerCancel(String eventId){
-
         // find the event we want to cancel
         Event event = findEvent(eventId);
         if (event == null){
             return false; // event doesn't exist, can't cancel
         }
 
-        // mark the event as cancelled
-        // this prevents new bookings for this event
+        // mark the event as cancelled, this prevents new bookings for this event
         event.statusCancelled();
 
-        // cancel all active bookings for this event
-        // we go through all bookings and cancel any that belong to this event
-        // status 2 means cancelled
+        // cancel all active bookings for this event by going through all bookings and cancel any that belong to this event
+    
         for (int i = 0; i < bookingList.size(); i++) {
             Booking booking = bookingList.get(i);
             // if this booking is for the cancelled event and not already cancelled
-            if (booking.getEventId().equals(eventId) && booking.getBookingStatusInt() != 2) {
+            if (booking.getEventId().equals(eventId) && booking.getBookingStatusInt() != 2) {  // status 2 means cancelled
                 booking.setBookingStatus(2); // set to cancelled
             }
         }
 
-        // CLEAR THE WAITLIST for this cancelled event
-        // this is KEY - when an event is cancelled, everyone on the waitlist
-        // is removed because the event isn't happening anymore
+        // clears the waitlist for this cancelled event, since the event is removed because the event isn't happening anymore
         for (int i = 0; i < waitlists.size(); i++) {
             Waitlist wl = waitlists.get(i);
             // check if this waitlist belongs to the event we're cancelling
@@ -272,4 +252,4 @@ public class EventHandler {
 
     }
 
-}//class
+}
