@@ -1,3 +1,23 @@
+/**
+ * BookingManagerTest - JUnit 4 Test Suite (Phase 2, Section 4.2)
+ *
+ * Why 4 tests: The project requires a minimum of 4 JUnit tests that validate
+ * the core booking and waitlist rules. Each test targets a specific rule from
+ * the Booking Management module (Section 1.3 of the project spec).
+ *
+ * OOP concepts used:
+ * - Polymorphism: getUserType() is overridden in Student/Staff/Guest subclasses,
+ *   used by BookingManager to enforce different booking limits per user type
+ * - Inheritance: Workshop extends Event, Student extends User — test uses these
+ *   subclasses to create realistic test data
+ * - Encapsulation: BookingManager handles all booking logic internally,
+ *   tests only interact through public methods (bookEvent, cancelBooking)
+ * - Composition: BookingManager uses EventHandler, Waitlist, and Booking objects
+ *   together to manage the full booking lifecycle
+ *
+ * setUp() runs before each test to create a fresh state with 3 Students
+ * and 1 Workshop (capacity 2) so each test is independent.
+ */
 package tests;
 
 import org.junit.Before;
@@ -11,27 +31,34 @@ import modules.waitlist.*;
 import java.util.*;
 
 public class BookingManagerTest {
-
+// List of users used in the test cases
     private ArrayList<User> users;
+
+    // Handles event data for testing
     private EventHandler eventHandler;
+    // Handles booking and waitlist logic
     private BookingManager manager;
 
     @Before
     public void setUp() {
         // make basic users and one test event
+        // Creating test users (Student objects) for booking scenarios
         users = new ArrayList<>();
+        // Adding sample users to test booking and waitlist logic
         users.add(new Student("U001", "Alice", "alice@uoguelph.ca"));
         users.add(new Student("U002", "Bob", "bob@uoguelph.ca"));
         users.add(new Student("U003", "Charlie", "charlie@uoguelph.ca"));
 
         eventHandler = new EventHandler();
 
-        // Event with capacity 2 — easy to fill up for testing
+// Create a Workshop object using object instantiation with the constructor
         Event workshop = new Workshop("E101", "Intro to Git", "2026-02-12T14:30",
                 "Library 101", 2, true, "Version Control");
+        // Add the Workshop object to the event list using the EventHandler class
         eventHandler.addEvent(workshop);
-
+// Create a BookingManager object to handle booking and waitlist rules
         manager = new BookingManager(users, eventHandler);
+        // Connect waitlist data to the EventHandler using method calling and object interaction
         eventHandler.setWaitlists(manager.getWaitlists());
     }
 
@@ -56,18 +83,18 @@ public class BookingManagerTest {
     // Expected result: 3rd booking status = 1 (Waitlisted)
     @Test
     public void testBookingWhenFullGoesToWaitlist() {
-        // fill the event to max capacity (2 spots)
+        // fill the event to max capacity using method calls(2 spots)
         manager.bookEvent("U001", "E101"); // takes spot 1
         manager.bookEvent("U002", "E101"); // takes spot 2, event is now full
 
-        // U003 tries to book but event is full — should be waitlisted
+        // U003 tries to book but event is full — should be waitlisted and // Create another booking object after the event is full
         Booking waitlisted = manager.bookEvent("U003", "E101");
 
-        // check booking was created (not null — it still gets created, just as waitlisted)
+        // check booking was created (not null — it still gets created, just as waitlisted Use assertion to check that the booking object was still created
         assertNotNull("Waitlisted booking should be created", waitlisted);
-        // check status int is 1 which means Waitlisted
+        // Use assertion to verify the booking status integer is Waitlisted
         assertEquals("Booking should be Waitlisted", 1, waitlisted.getBookingStatusInt());
-        // also check the string version returns "Waitlisted"
+        // Use assertion to verify the booking status string is Waitlisted
         assertEquals("Booking status string should say Waitlisted", "Waitlisted", waitlisted.getBookingStatus());
     }
 
@@ -76,22 +103,22 @@ public class BookingManagerTest {
     // Expected result: U003 goes from Waitlisted (1) to Confirmed (0)
     @Test
     public void testCancelConfirmedPromotesWaitlisted() {
-        // set up: 2 confirmed bookings and 1 waitlisted
+        // set up: 2 confirmed bookings and 1 waitlisted and Create booking objects using method calls
         Booking b1 = manager.bookEvent("U001", "E101");       // confirmed (spot 1)
         manager.bookEvent("U002", "E101");                      // confirmed (spot 2)
         Booking waitlisted = manager.bookEvent("U003", "E101"); // waitlisted (event full)
 
-        // verify U003 is waitlisted before we cancel anything
+        //Use assertion to verify the third booking starts as Waitlisted
         assertEquals("Before cancel: waitlisted booking should be Waitlisted", 1, waitlisted.getBookingStatusInt());
 
-        // cancel U001's confirmed booking — this should free up a spot
+        // Cancel a confirmed booking using the booking ID
         boolean cancelled = manager.cancelBooking(b1.getBookingId());
 
-        // check the cancellation worked
+        // Use assertion to check the cancellation method worked
         assertTrue("Cancel should succeed", cancelled);
-        // check U001's booking is now Cancelled (status 2)
+        // Use assertion to verify the cancelled booking status changed to Cancelled
         assertEquals("Cancelled booking should be Cancelled", 2, b1.getBookingStatusInt());
-        // check U003 got promoted from Waitlisted to Confirmed automatically
+        // Use assertion to verify automatic promotion from Waitlisted to Confirmed
         assertEquals("Waitlisted booking should now be Confirmed", 0, waitlisted.getBookingStatusInt());
     }
 
@@ -100,13 +127,14 @@ public class BookingManagerTest {
     // Expected result: second booking returns null (duplicate blocked)
     @Test
     public void testDuplicateBookingBlocked() {
-        // first booking should work fine
+        // first booking should work fine and     // Create the first booking object using a method call
         Booking first = manager.bookEvent("U001", "E101");
+        // Use assertion to verify the first booking was created
         assertNotNull("First booking should succeed", first);
 
-        // second booking for SAME user + SAME event should be rejected
+        // second booking for SAME user + SAME event should be rejected and     // a duplicate booking for the same user and event
         Booking duplicate = manager.bookEvent("U001", "E101");
-        // null means the booking was blocked
+        // null means the booking was blocked and     // Use assertion to verify duplicate booking is blocked
         assertNull("Duplicate booking should be blocked (null)", duplicate);
     }
 
