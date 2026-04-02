@@ -58,7 +58,7 @@ public class EventHandler {
             return false;
         }
 
-        //Does userId already exist? if so do not create another user
+        //chek if userId already exist if so do not create another user
         if (findUser(user.getUserId()) != null){
             return  false;
         }
