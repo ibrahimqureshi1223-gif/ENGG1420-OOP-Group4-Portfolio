@@ -135,6 +135,7 @@ public class EventUI extends VBox {
         });
 
         addBtn.setOnAction(e -> {
+            eventIdField.setDisable(false);
             String eventId = eventIdField.getText().trim();
             String titleText = titleField.getText().trim();
             String dateTime = dateTimeField.getText().trim();
@@ -186,6 +187,7 @@ public class EventUI extends VBox {
             locationField.clear();
             capacityField.clear();
             extraField.clear();
+            eventIdField.setDisable(false);
             eventTypeBox.setValue("Workshop");
             extraLabel.setText("Topic:");
         });
@@ -223,29 +225,21 @@ public class EventUI extends VBox {
                 return;
             }
 
-            Event updatedEvent = createEventObject(
-                selected.getEventId(),
-                titleText,
-                dateTime,
-                location,
-                capacity,
-                selected.statusActive(),
-                eventType,
-                extraText
-            );
+            selected.setTitle(titleText);
+            selected.setDateTime(dateTime);
+            selected.setLocation(location);
+            selected.setCapacity(capacity);
 
-            // /error trapping
-            if (updatedEvent == null) {
-                showInfo("Update failed", "Could not update the selected event.");
+            // update extra field on same object /error trapping
+            if (selected instanceof Workshop && eventType.equals("Workshop")) {
+                ((Workshop) selected).setTopic(extraText);
+            } else if (selected instanceof Seminar && eventType.equals("Seminar")) {
+                ((Seminar) selected).setSpeakerName(extraText);
+            } else if (selected instanceof Concert && eventType.equals("Concert")) {
+                ((Concert) selected).setAgeRestriction(extraText);
+            } else {
+                showInfo("Update failed", "Changing event type during update is not supported. Keep the same event type.");
                 return;
-            }
-
-            for (int i = 0; i < eventHandler.getAllEvents().size(); i++) {
-                Event event = eventHandler.getAllEvents().get(i);
-                if (event.getEventId().equals(selected.getEventId())) {
-                    eventHandler.getAllEvents().set(i, updatedEvent);
-                    break;
-                }
             }
 
             events.setAll(eventHandler.getAllEvents());
@@ -265,6 +259,7 @@ public class EventUI extends VBox {
             events.setAll(results); // update the table with filtered results
         });
 
+        
         cancelBtn.setOnAction(e -> {
             Event selected = table.getSelectionModel().getSelectedItem();
             if (selected == null) {
@@ -282,6 +277,7 @@ public class EventUI extends VBox {
             }
 
             eventIdField.setText(selected.getEventId());
+            eventIdField.setDisable(true);
             titleField.setText(selected.getTitle());
             dateTimeField.setText(selected.getDateTime());
             locationField.setText(selected.getLocation());
@@ -311,18 +307,5 @@ public class EventUI extends VBox {
         alert.setHeaderText(null);
         alert.setContentText(msg);
         alert.showAndWait();
-    }
-
-    private Event createEventObject(String eventId, String title, String dateTime, String location,
-                                    int capacity, boolean status, String eventType, String extraText) {
-        if (eventType.equals("Workshop")) {
-            return new Workshop(eventId, title, dateTime, location, capacity, status, extraText);
-        } else if (eventType.equals("Seminar")) {
-            return new Seminar(eventId, title, dateTime, location, capacity, status, extraText);
-        } else if (eventType.equals("Concert")) {
-            return new Concert(eventId, title, dateTime, location, capacity, status, extraText);
-        }
-
-        return null;
     }
 }

@@ -5,13 +5,11 @@ import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
-
 import modules.booking.Booking;
 import modules.event.Event;
 import modules.event.EventHandler;
 import modules.user.User;
 import modules.waitlist.Waitlist;
-
 import java.util.ArrayList;
 
 public class WaitlistUI extends VBox {
@@ -34,6 +32,7 @@ public class WaitlistUI extends VBox {
 
 
     // status constant, 0 -> approved
+    // 0 = Confirmed, 1 = Waitlisted, 2 = Cancelled
     private static final int WAITLISTED = 1;
     private static final int CANCELLED = 2;
 
