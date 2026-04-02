@@ -164,20 +164,25 @@ public class EventHandler {
         return true;//successful
     }
 
+    // searches events by title and returns a list of matches
+    // supports partial matching so you dont need the full title
     public ArrayList<Event> searchEventsByTitle(String eventName) {
         ArrayList<Event> results = new ArrayList<>();
 
+        // if the search box was empty, just return all events
         if (eventName == null || eventName.trim().isEmpty()) {
             results.addAll(eventList);
             return results;
         }
 
+        // convert to lowercase so the search is not case-sensitive
         String desiredEvent = eventName.trim().toLowerCase();
 
+        // go through each event and check if the title contains the search text
         for (int i = 0; i < eventList.size(); i++) {
             String temp = eventList.get(i).getTitle().toLowerCase();
             if (temp.contains(desiredEvent)) {
-                results.add(eventList.get(i));
+                results.add(eventList.get(i)); // add to results if it matches
             }
         }
 
@@ -185,14 +190,18 @@ public class EventHandler {
     }
 
 
+    // filters events by their type (Workshop, Seminar, Concert)
+    // if "All" is selected, returns the full list
     public ArrayList<Event> filterEventsByType(String eventType) {
         ArrayList<Event> results = new ArrayList<>();
 
+        // if no type selected or "All" chosen, return everything
         if (eventType == null || eventType.equalsIgnoreCase("All")) {
             results.addAll(eventList);
             return results;
         }
 
+        // go through events and only keep ones that match the selected type
         for (int i = 0; i < eventList.size(); i++) {
             if (eventList.get(i).getEventType().equalsIgnoreCase(eventType)) {
                 results.add(eventList.get(i));

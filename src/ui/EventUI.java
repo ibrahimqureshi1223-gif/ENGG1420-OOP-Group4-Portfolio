@@ -45,14 +45,17 @@ public class EventUI extends VBox {
         Button updateBtn = new Button("Update Selected");
         Button cancelBtn = new Button("Cancel Selected");
 
+        // text field where the user types the event title to search for
         TextField searchField = new TextField();
         searchField.setPromptText("Search by title");
 
+        // button that triggers the search when clicked
         Button searchBtn = new Button("Search");
 
+        // dropdown to filter events by type (All, Workshop, Seminar, Concert)
         ComboBox<String> filterBox = new ComboBox<>();
         filterBox.getItems().addAll("All", "Workshop", "Seminar", "Concert");
-        filterBox.setValue("All");
+        filterBox.setValue("All"); // default to showing all events
 
         GridPane form = new GridPane();
         form.setHgap(10);
@@ -108,6 +111,7 @@ public class EventUI extends VBox {
         table.getColumns().addAll(idCol, nameCol, dateCol, locCol, capCol, statusCol, typeCol);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
+        // group the search label, field, button, and filter dropdown together
         VBox searchSection = new VBox(10);
         searchSection.getChildren().addAll(
             new Label("Search / Filter Events"),
@@ -249,14 +253,16 @@ public class EventUI extends VBox {
             showInfo("Event updated", "Selected event was updated.");
         });
 
+        // when search button is clicked, get matching events and refresh the table
         searchBtn.setOnAction(e -> {
             ArrayList<Event> results = eventHandler.searchEventsByTitle(searchField.getText());
-            events.setAll(results);
+            events.setAll(results); // update the table with search results
         });
 
+        // when filter dropdown changes, filter events by the selected type and refresh table
         filterBox.setOnAction(e -> {
             ArrayList<Event> results = eventHandler.filterEventsByType(filterBox.getValue());
-            events.setAll(results);
+            events.setAll(results); // update the table with filtered results
         });
 
         cancelBtn.setOnAction(e -> {
