@@ -236,12 +236,14 @@ public class EventHandler {
             }
         }
 
-        // clear the waitlist for this cancelled event
-        for (int i = 0; i < waitlists.size(); i++) {
-            Waitlist wl = waitlists.get(i);
-            if (wl.getEvent().getEventId().equals(eventId)) {
-                wl.clearWaitlist();
-                break;
+        // clear the waitlist for this cancelled event /error trapping
+        if (waitlists != null) {
+            for (int i = 0; i < waitlists.size(); i++) {
+                Waitlist wl = waitlists.get(i);
+                if (wl.getEvent().getEventId().equals(eventId)) {
+                    wl.clearWaitlist();
+                    break;
+                }
             }
         }
 
