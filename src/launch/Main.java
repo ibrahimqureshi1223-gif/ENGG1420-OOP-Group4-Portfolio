@@ -35,7 +35,6 @@ public class Main extends Application {
         BookingManager bookingManager = new BookingManager(eventHandler.getAllUsers(), eventHandler);
 
         // Connect waitlists between BookingManager and EventHandler
-        // so EventHandler can clear waitlists when events are cancelled
         eventHandler.setWaitlists(bookingManager.getWaitlists());
 
         // Print summary of loaded data
