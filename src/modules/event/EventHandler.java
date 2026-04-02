@@ -76,7 +76,7 @@ public class EventHandler {
             return false;
         }
 
-        //Does eventId already exist? if so do not create another event
+        //chck if eventId already exist if so do not create another event
         if (findEvent(event.getEventId()) != null){
             return  false;
         }
