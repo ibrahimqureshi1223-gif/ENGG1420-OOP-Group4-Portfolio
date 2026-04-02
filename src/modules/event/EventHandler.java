@@ -1,7 +1,8 @@
 package modules.event;
+
 import modules.booking.Booking;
 import modules.user.User;
-
+import modules.waitlist.Waitlist;
 import java.util.*;
 
 public class EventHandler {
@@ -9,6 +10,7 @@ public class EventHandler {
     public ArrayList<Event> eventList;
     private ArrayList<User> userList = new ArrayList<>();
     private ArrayList<Booking> bookingList = new ArrayList<>();
+    private ArrayList<Waitlist> waitlists;
     //Create array list attribute to store event data,
     // array list chosen as the number of events is variable and dynamic
     //Stores objects of event class, NOTE: (Returns Event type)
@@ -17,7 +19,8 @@ public class EventHandler {
         eventList = new ArrayList<Event>();
         userList = new ArrayList<User>();
         bookingList = new ArrayList<Booking>();
-        //empty ArrayList for defualt constructor
+        waitlists = new ArrayList<Waitlist>();
+        // empty ArrayList for defualt constructor
     }
 
     public ArrayList<User> getAllUsers() {
@@ -34,13 +37,13 @@ public class EventHandler {
 
     public boolean addBooking(Booking booking){
 
-        //if event does not exist trap error and return false
+        //if booking is null return false
         if(booking == null){
             return false;
         }
 
-        //Does bookingId already exist? if so do not create another booking
-        if (findEvent(booking.getBookingId()) != null){
+        //check if bookingId already exist if so do not create another booking
+        if (findBooking(booking.getBookingId()) != null){
             return  false;
         }
 
@@ -58,7 +61,7 @@ public class EventHandler {
         }
 
         //Does userId already exist? if so do not create another user
-        if (findEvent(user.getUserId()) != null){
+        if (findUser(user.getUserId()) != null){
             return  false;
         }
 
@@ -161,38 +164,61 @@ public class EventHandler {
         return true;//successful
     }
 
-    public void searchEvent(String eventName){
+    // searches events by title and returns a list of matches
+    // supports partial matching so you dont need the full title
+    public ArrayList<Event> searchEventsByTitle(String eventName) {
+        ArrayList<Event> results = new ArrayList<>();
 
-
-        String desiredEvent = eventName.toLowerCase(); //event we want
-
-        for (int i = 0; i < eventList.size(); i++) {
-
-
-            String temp = eventList.get(i).getTitle().toLowerCase(); //temp variable that holds the desired event
-
-            if(temp.contains(desiredEvent)){ //compare each index stored in temp to the desiredEvent
-                System.out.println(eventList.get(i).getList()); //get the list of the event at i
-            }
-
+        // if the search box was empty, just return all events
+        if (eventName == null || eventName.trim().isEmpty()) {
+            results.addAll(eventList);
+            return results;
         }
-    }
 
+        // convert to lowercase so the search is not case-sensitive
+        String desiredEvent = eventName.trim().toLowerCase();
 
-    public void eventFilter(String eventType){
-
+        // go through each event and check if the title contains the search text
         for (int i = 0; i < eventList.size(); i++) {
-
-            //if event at index's event type equals the desired event type
-            if(eventList.get(i).getEventType().equals(eventType)){
-                System.out.println(eventList.get(i).getList());
+            String temp = eventList.get(i).getTitle().toLowerCase();
+            if (temp.contains(desiredEvent)) {
+                results.add(eventList.get(i)); // add to results if it matches
             }
         }
 
+        return results;
     }
 
 
-    //-------------------------------------------------
+    // filters events by their type (Workshop, Seminar, Concert)
+    // if "All" is selected, returns the full list
+    public ArrayList<Event> filterEventsByType(String eventType) {
+        ArrayList<Event> results = new ArrayList<>();
+
+        // if no type selected or "All" chosen, return everything
+        if (eventType == null || eventType.equalsIgnoreCase("All")) {
+            results.addAll(eventList);
+            return results;
+        }
+
+        // go through events and only keep ones that match the selected type
+        for (int i = 0; i < eventList.size(); i++) {
+            if (eventList.get(i).getEventType().equalsIgnoreCase(eventType)) {
+                results.add(eventList.get(i));
+            }
+        }
+
+        return results;
+    }
+
+    // setter for waitlists so BookingManager can share waitlists with EventHandler
+    // this is called by Main.java after creating BookingManager
+    // we need this so EventHandler can access waitlists when events are cancelled
+    public void setWaitlists(ArrayList<Waitlist> waitlists) {
+        this.waitlists = waitlists;
+    }
+
+
     public void listEvents(){
         //go through list, print out event details on a line using the getList
         for (int i = 0; i < eventList.size(); i++) {
@@ -201,17 +227,48 @@ public class EventHandler {
         }
     }
 
-    //Cancel an event, set to false
+    // cancels an event and clears its waitlist
+    // this is called when the admin clicks "Cancel Selected" in the Event UI
+    // what happens:
+    // 1. mark the event as cancelled (status = false)
+    // 2. cancel all bookings for this event (set status to 2)
+    // 3. clear the waitlist for this event (everyone is removed)
     public boolean eventHandlerCancel(String eventId){
 
-        //find event that needs to be cancelled, if it does not exist return false
+        // find the event we want to cancel
         Event event = findEvent(eventId);
         if (event == null){
-            return false; //event was not canceled
+            return false; // event doesn't exist, can't cancel
         }
 
+        // mark the event as cancelled
+        // this prevents new bookings for this event
         event.statusCancelled();
-        return true; //event was canceled
+
+        // cancel all active bookings for this event
+        // we go through all bookings and cancel any that belong to this event
+        // status 2 means cancelled
+        for (int i = 0; i < bookingList.size(); i++) {
+            Booking booking = bookingList.get(i);
+            // if this booking is for the cancelled event and not already cancelled
+            if (booking.getEventId().equals(eventId) && booking.getBookingStatusInt() != 2) {
+                booking.setBookingStatus(2); // set to cancelled
+            }
+        }
+
+        // CLEAR THE WAITLIST for this cancelled event
+        // this is KEY - when an event is cancelled, everyone on the waitlist
+        // is removed because the event isn't happening anymore
+        for (int i = 0; i < waitlists.size(); i++) {
+            Waitlist wl = waitlists.get(i);
+            // check if this waitlist belongs to the event we're cancelling
+            if (wl.getEvent().getEventId().equals(eventId)) {
+                wl.clearWaitlist(); // remove everyone from the waitlist
+                break; // found it, no need to keep looking
+            }
+        }
+
+        return true; // event was successfully cancelled
 
     }
 

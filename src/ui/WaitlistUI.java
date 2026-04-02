@@ -5,13 +5,11 @@ import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.VBox;
-
 import modules.booking.Booking;
 import modules.event.Event;
 import modules.event.EventHandler;
 import modules.user.User;
 import modules.waitlist.Waitlist;
-
 import java.util.ArrayList;
 
 public class WaitlistUI extends VBox {
@@ -34,6 +32,7 @@ public class WaitlistUI extends VBox {
 
 
     // status constant, 0 -> approved
+    // 0 = Confirmed, 1 = Waitlisted, 2 = Cancelled
     private static final int WAITLISTED = 1;
     private static final int CANCELLED = 2;
 
@@ -110,17 +109,17 @@ public class WaitlistUI extends VBox {
         cancelBtn.setOnAction(n -> {
             Event x = eventBox.getValue();
             if (x == null) {
-                System.out.println("No event selected");
+                print("Error", "No event selected");
                 return;
             }
             if (!x.statusActive()) {
-                System.out.println("No event selected");
+                print("Error", "This event is cancelled");
                 return;
             }
 
             String[] Row = table.getSelectionModel().getSelectedItem();
             if (Row == null) {
-                System.out.println("Event cancelled");
+                print("Error", "Pick a waitlisted booking first");
                 return;
             }
 
@@ -128,11 +127,11 @@ public class WaitlistUI extends VBox {
             int res = cancelWaitlisted(idBooking);
 
             if (res == 1) {
-                System.out.println("Success" + " "+"Cancelled waitlisted booking " + idBooking);
+                print("Success", "Cancelled waitlisted booking " + idBooking);
             } else if (res == 0) {
-                System.out.println("Error" + " "+ "That booking is not waitlisted");
+                print("Error", "That booking is not waitlisted");
             } else {
-                System.out.println("Error" + " "+ "Booking not found");
+                print("Error", "Booking not found");
             }
 
             refresh();
@@ -179,17 +178,6 @@ public class WaitlistUI extends VBox {
                 }
             }
 
-            // check for duplicates: and remove
-            for(int i = 0; i < list.size(); i++){
-                for (int j = i +1; j < list.size(); j++){
-                    //cmp for duplicates
-                    if (list.get(i).getUserId().equals(list.get(j).getUserId())) {
-                        list.remove(j);
-                        j--;
-                    }
-                }
-            }
-
             // show the rows
             for (int i = 0; i< list.size(); i++) {
                 Booking book= list.get(i);
@@ -217,7 +205,8 @@ public class WaitlistUI extends VBox {
 
                 Waitlist m = findWaitlist(book.getEventId());
                 if(m != null){
-                    m.removeFromWaitlist();
+                    // remove only this specific booking from the waitlist queue
+                    m.removeSpecificBooking(bookingId);
                 }
 
                 return 1;

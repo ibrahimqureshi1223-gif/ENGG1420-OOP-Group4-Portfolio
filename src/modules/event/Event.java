@@ -120,5 +120,10 @@ public class Event {
         + " | Capacity: " + capacity + " | Status: " + a + " | Type: " + getEventType());
     }
 
+    // Used by ComboBox dropdowns in the UI to display a readable event name
+    @Override
+    public String toString() {
+        return eventId + " - " + title;
+    }
 
 }

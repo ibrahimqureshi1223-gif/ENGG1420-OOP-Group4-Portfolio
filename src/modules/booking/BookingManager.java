@@ -1,190 +1,143 @@
 package modules.booking;
 
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.*;
 import modules.event.*;
 import modules.user.*;
 import modules.waitlist.*;
-import java.util.*;
-import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 
-/**
- * BookingManager handles all booking operations and enforces the booking rules
- * defined in the project requirements. It acts as the service layer between
- * the UI and the data model (Booking, Event, User, Waitlist).
- *
- * Booking Rules Enforced:
- * - A user cannot book the same event twice (duplicate prevention)
- * - If an event has available capacity, booking status = Confirmed
- * - If an event is full, booking status = Waitlisted
- * - Booking limits per user type: Student (3), Staff (5), Guest (1)
- * - Cancelling a confirmed booking promotes the first waitlisted user
- */
 public class BookingManager {
-
-    // ArrayList to store all bookings in the system
     private ArrayList<Booking> bookings;
-
-    // ArrayList of registered users (passed in from the main system)
     private ArrayList<User> users;
-
-    // EventHandler to look up events by ID
     private EventHandler eventHandler;
-
-    // ArrayList to store waitlists for each event
     private ArrayList<Waitlist> waitlists;
-
-    // Auto-incrementing counter used to generate unique booking IDs
     private int nextBookingId;
 
-    /**
-     * Constructor - initializes the BookingManager with existing users and events.
-     * @param users - list of all registered users in the system
-     * @param eventHandler - the event handler containing all events
-     */
+    // constructor, sets up the BookingManager when the app starts
     public BookingManager(ArrayList<User> users, EventHandler eventHandler) {
         this.users = users;
         this.eventHandler = eventHandler;
-        this.bookings = new ArrayList<>();
+        this.bookings = eventHandler.getAllBookings();
         this.waitlists = new ArrayList<>();
-        this.nextBookingId = 1;
+        this.nextBookingId = bookings.size() + 1;
+
+        // rebuild waitlists from saved booking data
+  
+        rebuildWaitlists();
     }
 
-    /**
-     * Books an event for a user while enforcing all booking rules.
-     * Returns the created Booking object, or null if the booking is rejected.
-     *
-     * @param userId - the ID of the user making the booking
-     * @param eventId - the ID of the event being booked
-     * @return Booking object (Confirmed or Waitlisted), or null if rejected
-     */
+    // main method for creating a new booking
     public Booking bookEvent(String userId, String eventId) {
-
-        // Look up the user and event objects by their IDs
         User user = findUser(userId);
         Event event = eventHandler.findEvent(eventId);
 
-        // If either the user or event doesn't exist, reject the booking
         if (user == null || event == null) {
             return null;
         }
 
-        // Cannot book a cancelled event - must be active
+        // event must be active, cancelled events can't be booked
         if (!event.statusActive()) {
             return null;
         }
 
-        // RULE: Duplicate booking prevention
-        // Check if this user already has a non-cancelled booking for this event
+        // duplicate check: same user + same event 
         for (Booking b : bookings) {
             if (b.getUserId().equals(userId) && b.getEventId().equals(eventId)
-                    && b.getBookingStatusInt() != 2) {
-                return null; // Block the duplicate
+                    && b.getBookingStatusInt() != 2) {     // status 2 means cancelled, so we skip those
+                return null; // already booked this event!
             }
         }
 
-        // RULE: User type booking limits
-        // Count how many confirmed bookings this user already has
+        // user limit check: different user types have different limits
         int maxBookings = getMaxBookings(user);
         int confirmedCount = 0;
+        // count how many confirmed bookings this user already has
         for (Booking b : bookings) {
-            if (b.getUserId().equals(userId) && b.getBookingStatusInt() == 0) {
+            if (b.getUserId().equals(userId) && b.getBookingStatusInt() == 0) {  // status 0 means confirmed
+
                 confirmedCount++;
             }
         }
 
-        // Generate a unique booking ID and timestamp
+        // create unique booking ID using the counter
         String bookingId = "B" + String.format("%04d", nextBookingId++);
+        
+        // get current date and time for booking timestamp
         String createdAt = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"));
 
-        // Count how many confirmed bookings exist for this event (to check capacity)
+        // capacity check: count how many confirmed bookings this event already has
         int eventConfirmed = 0;
         for (Booking b : bookings) {
-            if (b.getEventId().equals(eventId) && b.getBookingStatusInt() == 0) {
+            if (b.getEventId().equals(eventId) && b.getBookingStatusInt() == 0) { // status 0 means confirmed
+
                 eventConfirmed++;
             }
         }
 
         Booking booking;
 
-        // RULE: Capacity check - Confirmed vs Waitlisted
+        // if event has available capacity, confirm the booking
         if (eventConfirmed < event.getCapacity()) {
-            // Event has space available
-
-            // But first check if user has reached their max confirmed bookings
+            // but first check if user is at their booking limit
             if (confirmedCount >= maxBookings) {
-                return null; // User is at their booking limit
+                return null; // user already has max confirmed bookings
             }
-
-            // Create a Confirmed booking (status = 0)
+            // create confirmed booking (status 0 = confirmed)
             booking = new Booking(bookingId, userId, eventId, createdAt, 0);
         } else {
-            // Event is full - add to waitlist
-
-            // Create a Waitlisted booking (status = 1)
+            // event is FULL - add to waitlist instead
             booking = new Booking(bookingId, userId, eventId, createdAt, 1);
-
-            // Add to the event's waitlist queue (FIFO order)
+            
+            // find or create the waitlist for this event
             Waitlist wl = findOrCreateWaitlist(event);
+            
+            // add this booking to the waitlist queue, they go to the back of the line (first come, first served)
             wl.addToWaitlist(booking);
         }
 
-        // Add the booking to the master list and return it
         bookings.add(booking);
         return booking;
     }
 
-    /**
-     * Cancels a booking and handles waitlist promotion if needed.
-     * If the cancelled booking was Confirmed, the first waitlisted user
-     * is automatically promoted to Confirmed (FIFO order).
-     *
-     * @param bookingId - the ID of the booking to cancel
-     * @return true if cancellation was successful, false otherwise
-     */
+    // cancels a booking and handles the waitlist if needed
     public boolean cancelBooking(String bookingId) {
-
-        // Find the booking by ID
         Booking booking = findBooking(bookingId);
-
-        // Cannot cancel if booking doesn't exist or is already cancelled
+        
+        // can't cancel if booking doesn't exist or is already cancelled (status 2)
         if (booking == null || booking.getBookingStatusInt() == 2) {
             return false;
         }
 
-        // Remember if this was a confirmed booking before we cancel it
-        boolean wasConfirmed = booking.getBookingStatusInt() == 0;
+        // remember if this was a confirmed booking before we cancel it
+        boolean wasConfirmed = booking.getBookingStatusInt() == 0;   // status 0 means confirmed
+
         String eventId = booking.getEventId();
 
-        // Set the booking status to Cancelled (status = 2)
+        // set booking status to 2 (cancelled)
         booking.setBookingStatus(2);
 
-        // RULE: Waitlist promotion
-        // If a confirmed booking was cancelled, promote the first waitlisted user
+        // if it was a confirmed booking, we need to promote someone from waitlist
         if (wasConfirmed) {
+            // find the waitlist for this event
             Waitlist wl = findWaitlist(eventId);
             if (wl != null) {
-                // promoteFirst() removes the first person from the waitlist
-                // and sets their booking status to Confirmed
+                // promote the first person in line to confirmed!
                 wl.promoteFirst();
             }
         } else {
-            // If a waitlisted booking was cancelled, just remove it from the waitlist
+            // don't promote anyone because no confirmed spot opened up
             Waitlist wl = findWaitlist(eventId);
             if (wl != null) {
-                wl.removeFromWaitlist();
+                // remove only this specific booking from the waitlist queue
+                wl.removeSpecificBooking(booking.getBookingId());
             }
         }
 
         return true;
     }
 
-    /**
-     * Searches for a booking by its ID.
-     * Uses linear search through the bookings ArrayList.
-     *
-     * @param bookingId - the booking ID to search for
-     * @return the Booking object if found, null otherwise
-     */
+    // looks up a booking by its ID
     public Booking findBooking(String bookingId) {
         for (Booking b : bookings) {
             if (b.getBookingId().equals(bookingId)) {
@@ -194,20 +147,17 @@ public class BookingManager {
         return null;
     }
 
-    // Getter for the bookings list
+    // returns the list of all bookings
     public ArrayList<Booking> getBookings() {
         return bookings;
     }
 
-    // Getter for the waitlists list
+    // used by Main.java to connect waitlists to EventHandler
     public ArrayList<Waitlist> getWaitlists() {
-        return waitlists;
+        return waitlists; // return list
     }
 
-    /**
-     * Helper method to find a user by their ID.
-     * Searches through the users ArrayList using linear search.
-     */
+    // looks up a user by their ID
     private User findUser(String userId) {
         for (User u : users) {
             if (u.getUserId().equals(userId)) {
@@ -217,11 +167,7 @@ public class BookingManager {
         return null;
     }
 
-    /**
-     * Returns the maximum number of confirmed bookings allowed for a user
-     * based on their type (polymorphism - getUserType() is overridden in each subclass).
-     * Student = 3, Staff = 5, Guest = 1
-     */
+    // returns max bookings allowed for a user type
     private int getMaxBookings(User user) {
         switch (user.getUserType()) {
             case "Student": return 3;
@@ -231,10 +177,7 @@ public class BookingManager {
         }
     }
 
-    /**
-     * Helper method to find the waitlist for a specific event.
-     * Returns null if no waitlist exists for that event yet.
-     */
+    // searches through our waitlists list to find one matching the event ID
     private Waitlist findWaitlist(String eventId) {
         for (Waitlist wl : waitlists) {
             if (wl.getEvent().getEventId().equals(eventId)) {
@@ -244,16 +187,54 @@ public class BookingManager {
         return null;
     }
 
-    /**
-     * Finds the waitlist for an event, or creates a new one if it doesn't exist.
-     * This is used when a booking needs to be waitlisted for the first time.
-     */
+    // finds existing waitlist for an event, or creates a new one if it doesn't exist
     private Waitlist findOrCreateWaitlist(Event event) {
+        // first try to find an existing waitlist
         Waitlist wl = findWaitlist(event.getEventId());
         if (wl == null) {
+            // no waitlist exists yet - create a new one for this event
             wl = new Waitlist(event);
             waitlists.add(wl);
         }
         return wl;
+    }
+
+    private void rebuildWaitlists() {
+        // first, collect all waitlisted bookings (status = 1)
+        ArrayList<Booking> waitlistedBookings = new ArrayList<Booking>();
+
+        for (int i = 0; i < bookings.size(); i++) {
+            Booking booking = bookings.get(i);
+            if (booking.getBookingStatusInt() == 1) {
+                waitlistedBookings.add(booking);
+            }
+        }
+
+        // sort by booking time so waitlist order is oldest first, using bubble sort
+        for (int i = 0; i < waitlistedBookings.size(); i++) {
+            for (int j = 0; j < waitlistedBookings.size() - 1; j++) {
+                String t1 = waitlistedBookings.get(j).getCreatedAt();
+                String t2 = waitlistedBookings.get(j + 1).getCreatedAt();
+
+                // if t1 is later than t2, swap them (we want oldest first)
+                if (t1.compareTo(t2) > 0) {
+                    Booking temp = waitlistedBookings.get(j);
+                    waitlistedBookings.set(j, waitlistedBookings.get(j + 1));
+                    waitlistedBookings.set(j + 1, temp);
+                }
+            }
+        }
+
+        // now add each waitlisted booking to its event's waitlist in order
+        for (int i = 0; i < waitlistedBookings.size(); i++) {
+            Booking booking = waitlistedBookings.get(i);
+            Event event = eventHandler.findEvent(booking.getEventId());
+
+            // only add to waitlist if event exists and is still active
+            if (event != null && event.statusActive()) {
+                Waitlist wl = findOrCreateWaitlist(event);
+                wl.addToWaitlist(booking);
+            }
+        }
     }
 }
