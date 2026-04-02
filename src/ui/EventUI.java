@@ -7,7 +7,10 @@ import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.scene.control.*;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.control.Separator;
 import modules.event.Concert;
 import modules.event.Event;
 import modules.event.EventHandler;
@@ -47,10 +50,14 @@ public class EventUI extends VBox {
 
         // text field where the user types the event title to search for
         TextField searchField = new TextField();
-        searchField.setPromptText("Search by title");
+        searchField.setPromptText("Search by title...");
+        HBox.setHgrow(searchField, Priority.ALWAYS); // stretch to fill available width
 
         // button that triggers the search when clicked
         Button searchBtn = new Button("Search");
+
+        // clears the search field and resets the table back to all events
+        Button clearBtn = new Button("Clear");
 
         // dropdown to filter events by type (All, Workshop, Seminar, Concert)
         ComboBox<String> filterBox = new ComboBox<>();
@@ -111,13 +118,22 @@ public class EventUI extends VBox {
         table.getColumns().addAll(idCol, nameCol, dateCol, locCol, capCol, statusCol, typeCol);
         table.setColumnResizePolicy(TableView.CONSTRAINED_RESIZE_POLICY);
 
-        // group the search label, field, button, and filter dropdown together
-        VBox searchSection = new VBox(10);
+        // put search field + search button + clear button on the same row
+        HBox searchRow = new HBox(8, searchField, searchBtn, clearBtn);
+        searchRow.setPadding(new Insets(0));
+
+        // put filter label + dropdown on the same row
+        HBox filterRow = new HBox(10, new Label("Filter by type:"), filterBox);
+        filterRow.setAlignment(javafx.geometry.Pos.CENTER_LEFT);
+
+        // group everything into a search section with a separator above it
+        VBox searchSection = new VBox(8);
+        searchSection.setPadding(new Insets(8, 0, 8, 0));
         searchSection.getChildren().addAll(
+            new Separator(),
             new Label("Search / Filter Events"),
-            searchField,
-            searchBtn,
-            filterBox
+            searchRow,
+            filterRow
         );
 
         eventTypeBox.setOnAction(e -> {
@@ -251,6 +267,13 @@ public class EventUI extends VBox {
         searchBtn.setOnAction(e -> {
             ArrayList<Event> results = eventHandler.searchEventsByTitle(searchField.getText());
             events.setAll(results); // update the table with search results
+        });
+
+        // clear button resets the search field and shows all events again
+        clearBtn.setOnAction(e -> {
+            searchField.clear();
+            filterBox.setValue("All");
+            events.setAll(eventHandler.getAllEvents()); // restore full list
         });
 
         // when filter dropdown changes, filter events by the selected type and refresh table
