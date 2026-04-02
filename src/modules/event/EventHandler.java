@@ -1,8 +1,8 @@
 package modules.event;
+
 import modules.booking.Booking;
 import modules.user.User;
 import modules.waitlist.Waitlist;
-
 import java.util.*;
 
 public class EventHandler {
@@ -203,6 +203,8 @@ public class EventHandler {
     }
 
     // setter for waitlists so BookingManager can share waitlists with EventHandler
+    // this is called by Main.java after creating BookingManager
+    // we need this so EventHandler can access waitlists when events are cancelled
     public void setWaitlists(ArrayList<Waitlist> waitlists) {
         this.waitlists = waitlists;
     }
@@ -217,35 +219,48 @@ public class EventHandler {
         }
     }
 
-    //Cancel an event, set to false
+    // cancels an event and clears its waitlist
+    // this is called when the admin clicks "Cancel Selected" in the Event UI
+    // what happens:
+    // 1. mark the event as cancelled (status = false)
+    // 2. cancel all bookings for this event (set status to 2)
+    // 3. clear the waitlist for this event (everyone is removed)
     public boolean eventHandlerCancel(String eventId){
 
-        //find event that needs to be cancelled, if it does not exist return false
+        // find the event we want to cancel
         Event event = findEvent(eventId);
         if (event == null){
-            return false; //event was not canceled
+            return false; // event doesn't exist, can't cancel
         }
 
+        // mark the event as cancelled
+        // this prevents new bookings for this event
         event.statusCancelled();
 
-        // cancel all bookings for this event
+        // cancel all active bookings for this event
+        // we go through all bookings and cancel any that belong to this event
+        // status 2 means cancelled
         for (int i = 0; i < bookingList.size(); i++) {
             Booking booking = bookingList.get(i);
+            // if this booking is for the cancelled event and not already cancelled
             if (booking.getEventId().equals(eventId) && booking.getBookingStatusInt() != 2) {
-                booking.setBookingStatus(2);
+                booking.setBookingStatus(2); // set to cancelled
             }
         }
 
-        // clear the waitlist for this cancelled event
+        // CLEAR THE WAITLIST for this cancelled event
+        // this is KEY - when an event is cancelled, everyone on the waitlist
+        // is removed because the event isn't happening anymore
         for (int i = 0; i < waitlists.size(); i++) {
             Waitlist wl = waitlists.get(i);
+            // check if this waitlist belongs to the event we're cancelling
             if (wl.getEvent().getEventId().equals(eventId)) {
-                wl.clearWaitlist();
-                break;
+                wl.clearWaitlist(); // remove everyone from the waitlist
+                break; // found it, no need to keep looking
             }
         }
 
-        return true; //event was canceled
+        return true; // event was successfully cancelled
 
     }
 

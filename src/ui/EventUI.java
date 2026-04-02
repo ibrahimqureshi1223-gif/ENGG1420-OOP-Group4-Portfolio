@@ -259,12 +259,24 @@ public class EventUI extends VBox {
             events.setAll(results);
         });
 
+        /**
+         * CANCEL BUTTON - This is where the waitlist gets cleared when an event is cancelled!
+         * 
+         * When the admin clicks "Cancel Selected":
+         * 1. We get the selected event from the table
+         * 2. We call eventHandler.eventHandlerCancel() which:
+         *    - Marks the event as cancelled
+         *    - Cancels all bookings for the event
+         *    - CLEARS THE WAITLIST for the event
+         * 3. We refresh the table to show the updated status
+         */
         cancelBtn.setOnAction(e -> {
             Event selected = table.getSelectionModel().getSelectedItem();
             if (selected == null) {
                 showInfo("No event selected", "Pick an event to cancel.");
                 return;
             }
+            // THIS IS THE KEY CALL - it triggers waitlist clearing!
             eventHandler.eventHandlerCancel(selected.getEventId());
             table.refresh();
         });

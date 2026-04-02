@@ -17,7 +17,6 @@ import ui.BookingUI;
 import ui.EventUI;
 import ui.UserUI;
 import ui.WaitlistUI;
-
 import java.util.ArrayList;
 
 public class Main extends Application {
