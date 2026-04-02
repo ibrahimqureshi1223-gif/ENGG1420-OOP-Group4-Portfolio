@@ -36,7 +36,6 @@ public class Waitlist {
     }
 
     
-     // this method Adds a booking to the waitlist. 
      // if someone tries to add bbooking to an exsistied event, set their status to 1 (waitlisted) and add them to the queue.
     public void addToWaitlist(Booking booking) {
         // Status 1 means "Waitlisted" (0=Confirmed, 1=Waitlisted, 2=Cancelled)

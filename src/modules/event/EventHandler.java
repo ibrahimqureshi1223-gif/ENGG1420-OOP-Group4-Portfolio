@@ -1,9 +1,9 @@
 package modules.event;
 
+import java.util.*;
 import modules.booking.Booking;
 import modules.user.User;
 import modules.waitlist.Waitlist;
-import java.util.*;
 
 public class EventHandler {
 
@@ -12,9 +12,6 @@ public class EventHandler {
     private ArrayList<Booking> bookingList = new ArrayList<>();
     private ArrayList<Waitlist> waitlists;
     //Create array list attribute to store event data,
-    // array list chosen as the number of events is variable and dynamic
-    //Stores objects of event class, NOTE: (Returns Event type)
-
     public EventHandler(){
         eventList = new ArrayList<Event>();
         userList = new ArrayList<User>();
@@ -70,9 +67,6 @@ public class EventHandler {
         return true;
 
     }
-
-
-    //-------------------------------------------------
 
 
     public boolean addEvent(Event event){
@@ -152,7 +146,7 @@ public class EventHandler {
 
         Event event = findEvent(eventId);//create object with desired id
 
-        if(event == null){//error trapping
+        if(event == null){// handle error
             return  false;
         }
 
@@ -203,8 +197,6 @@ public class EventHandler {
     }
 
     // setter for waitlists so BookingManager can share waitlists with EventHandler
-    // this is called by Main.java after creating BookingManager
-    // we need this so EventHandler can access waitlists when events are cancelled
     public void setWaitlists(ArrayList<Waitlist> waitlists) {
         this.waitlists = waitlists;
     }
@@ -220,11 +212,6 @@ public class EventHandler {
     }
 
     // cancels an event and clears its waitlist
-    // this is called when the admin clicks "Cancel Selected" in the Event UI
-    // what happens:
-    // 1. mark the event as cancelled (status = false)
-    // 2. cancel all bookings for this event (set status to 2)
-    // 3. clear the waitlist for this event (everyone is removed)
     public boolean eventHandlerCancel(String eventId){
 
         // find the event we want to cancel
@@ -233,24 +220,18 @@ public class EventHandler {
             return false; // event doesn't exist, can't cancel
         }
 
-        // mark the event as cancelled
-        // this prevents new bookings for this event
+        // mark the event as cancelled, this prevents new bookings for this event
         event.statusCancelled();
 
-        // cancel all active bookings for this event
         // we go through all bookings and cancel any that belong to this event
-        // status 2 means cancelled
         for (int i = 0; i < bookingList.size(); i++) {
             Booking booking = bookingList.get(i);
             // if this booking is for the cancelled event and not already cancelled
-            if (booking.getEventId().equals(eventId) && booking.getBookingStatusInt() != 2) {
+            if (booking.getEventId().equals(eventId) && booking.getBookingStatusInt() != 2) {// status 2 means cancelled
                 booking.setBookingStatus(2); // set to cancelled
             }
         }
 
-        // CLEAR THE WAITLIST for this cancelled event
-        // this is KEY - when an event is cancelled, everyone on the waitlist
-        // is removed because the event isn't happening anymore
         for (int i = 0; i < waitlists.size(); i++) {
             Waitlist wl = waitlists.get(i);
             // check if this waitlist belongs to the event we're cancelling
@@ -264,4 +245,4 @@ public class EventHandler {
 
     }
 
-}//class
+}
